@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D2240" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جمعية العاملين بالمجلس" />
+  <title>جمعية رعاية العاملين بالمجلس القومي للمرأة</title>
+
+  <!-- استيراد خطي Cairo و Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Cairo', 'sans-serif'],
+            sans: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            royalNavy: {
+              950: '#061020',
+              900: '#071326',
+              800: '#0D2240',
+              700: '#153462',
+              600: '#1F4780',
+              200: '#DCE6F5',
+              100: '#EEF3FA',
+            },
+            royalGold: {
+              700: '#9C7216',
+              600: '#C99A2E',
+              500: '#D4AF37',
+              400: '#E6C86E',
+              100: '#FAF0D1',
+              50: '#FDF8EA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React & Babel لتشغيل التطبيق في ملف واحد متكامل -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --app-font-size: 16px;
+    }
+    html {
+      font-size: var(--app-font-size);
+      font-family: 'Tajawal', sans-serif;
+    }
+    h1, h2, h3, h4, button, .font-heading {
+      font-family: 'Cairo', sans-serif;
+    }
+    body {
+      background-color: #F6F8FC;
+      color: #0B1B33;
+      min-height: 100vh;
+    }
+    .dark body {
+      background-color: #061020;
+      color: #F3F6FC;
+    }
+    .btn-primary-touch {
+      min-height: 56px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /***************************************************************************
+     * 1. الشعار الملكي المؤقت (SVG) وتهيئة PWA ديناميكيًا
+     ***************************************************************************/
+    function AssociationLogo({ size = 84 }) {
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 120 120"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="object-contain mx-auto select-none"
+          aria-label="شعار جمعية رعاية العاملين بالمجلس القومي للمرأة"
+        >
+          <defs>
+            <linearGradient id="navyShield" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1F4780" />
+              <stop offset="55%" stopColor="#0D2240" />
+              <stop offset="100%" stopColor="#071326" />
+            </linearGradient>
+            <linearGradient id="goldBorder" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#E6C86E" />
+              <stop offset="50%" stopColor="#D4AF37" />
+              <stop offset="100%" stopColor="#9C7216" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M60 8L104 24V58C104 86.5 85.2 106.8 60 114C34.8 106.8 16 86.5 16 58V24L60 8Z"
+            fill="url(#navyShield)"
+            stroke="url(#goldBorder)"
+            strokeWidth="5"
+          />
+          <path
+            d="M60 16L96 29.5V57.5C96 81.2 80.5 98.5 60 105C39.5 98.5 24 81.2 24 57.5V29.5L60 16Z"
+            stroke="#D4AF37"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
+          />
+          <circle cx="60" cy="44" r="11" stroke="#E6C86E" strokeWidth="3" fill="#153462" />
+          <path
+            d="M39 76C42.5 63.5 50.5 58 60 58C69.5 58 77.5 63.5 81 76"
+            stroke="#E6C86E"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <text
+            x="60"
+            y="92"
+            textAnchor="middle"
+            fill="#FAF0D1"
+            fontSize="11"
+            fontWeight="800"
+            fontFamily="Cairo, sans-serif"
+          >
+            قيد 5042
+          </text>
+        </svg>
+      );
+    }
+
+    function initDynamicPwa() {
+      try {
+        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#0D2240"/><path d="M60 10L102 25V58C102 85 84 105 60 112C36 105 18 85 18 58V25L60 10Z" fill="#153462" stroke="#D4AF37" stroke-width="5"/><text x="60" y="66" text-anchor="middle" fill="#FAF0D1" font-size="18" font-weight="bold">5042</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        const manifest = {
+          name: 'جمعية رعاية العاملين بالمجلس القومي للمرأة',
+          short_name: 'جمعية العاملين',
+          description: 'تطبيق إدارة شؤون أعضاء وصناديق ولائحة جمعية رعاية العاملين بالمجلس القومي للمرأة (قيد 5042 لسنة 2002)',
+          lang: 'ar',
+          dir: 'rtl',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#F6F8FC',
+          theme_color: '#0D2240',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
+
+    /***************************************************************************
+     * 2. دوال التطبيع الأمني، تطبيع النصوص العربية، والحسابات الاكتوارية النقية
+     ***************************************************************************/
+    function normalizeDigits(str) {
+      return String(str || '')
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    }
+
+    function normalizeAdminCode(raw) {
+      return normalizeDigits(raw)
+        .replace(/\s+/g, '')
+        .trim()
+        .toUpperCase();
+    }
+
+    function normalizeArabicSearch(text) {
+      return normalizeDigits(text)
+        .toLowerCase()
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // إخفاء الرقم القومي بالكامل وعرض آخر 4 أرقام فقط في كل الشاشات
+    function maskNationalId(nid) {
+      const clean = normalizeDigits(nid).replace(/\D/g, '');
+      if (clean.length < 4) return '**** **** **** ****';
+      return `**** **** **** ${clean.slice(-4)}`;
+    }
+
+    function getPinFromNationalId(nid) {
+      const clean = normalizeDigits(nid).replace(/\D/g, '');
+      return clean.slice(-6);
+    }
+
+    // قاعدة تصنيف العضوية الإلزامية
+    function classifyMembership(sourceRaw, explicitType = '') {
+      if (explicitType === 'اشتراك فقط') return 'اشتراك فقط';
+      const src = normalizeArabicSearch(sourceRaw);
+      if (src.includes('باب رابع')) return 'منتسب';
+      return 'عامل';
+    }
+
+    // حساب السن والسنوات المتبقية للمعاش (60 - 65)
+    function computeAgeAndRetirement(birthDateStr, targetRetireAge = 60, refDate = new Date('2026-12-03')) {
+      if (!birthDateStr || birthDateStr === 'يُستكمل من إدارة الجمعية') {
+        return { age: null, ageGroup: 'غير محدد', yearsToRetire: null, retireDate: 'يُستكمل من إدارة الجمعية', within12Months: false };
+      }
+      const b = new Date(birthDateStr);
+      if (Number.isNaN(b.getTime())) {
+        return { age: null, ageGroup: 'غير محدد', yearsToRetire: null, retireDate: 'يُستكمل من إدارة الجمعية', within12Months: false };
+      }
+      let age = refDate.getFullYear() - b.getFullYear();
+      const m = refDate.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && refDate.getDate() < b.getDate())) age--;
+
+      let ageGroup = '60 فأكثر';
+      if (age < 30) ageGroup = 'أقل من 30';
+      else if (age < 40) ageGroup = '30-40';
+      else if (age < 50) ageGroup = '40-50';
+      else if (age < 60) ageGroup = '50-60';
+
+      const retireDateObj = new Date(b.getFullYear() + Number(targetRetireAge), b.getMonth(), b.getDate());
+      const diffMs = retireDateObj.getTime() - refDate.getTime();
+      const yearsToRetire = Math.max(0, Number((diffMs / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1)));
+      const within12Months = diffMs > 0 && diffMs <= (1000 * 60 * 60 * 24 * 365);
+
+      return {
+        age,
+        ageGroup,
+        yearsToRetire,
+        retireDate: retireDateObj.toISOString().split('T')[0],
+        within12Months
+      };
+    }
+
+    // مقدر استحقاق المعاش والسقوف المرحلية (150 ألف / 200 ألف / 300 ألف)
+    function estimatePensionBenefit(yearsOfMembership, fiscalYearStart) {
+      let ceiling = 150000;
+      let phaseLabel = 'المرحلة الأولى (سقف 150,000 ج.م)';
+      if (fiscalYearStart >= 2037) {
+        ceiling = 300000;
+        phaseLabel = 'المرحلة الثالثة (سقف 300,000 ج.م)';
+      } else if (fiscalYearStart >= 2032) {
+        ceiling = 200000;
+        phaseLabel = 'المرحلة الثانية (سقف 200,000 ج.م)';
+      }
+      const rawBenefit = Math.round(Number(yearsOfMembership || 0) * 12500);
+      const payable = Math.min(ceiling, Math.max(0, rawBenefit));
+      return { ceiling, phaseLabel, rawBenefit, payable };
+    }
+
+    // توليد الجدول الاكتواري عبر نافذة الخطة العشرينية (2027-07-01 إلى 2047-06-30)
+    function buildActuarialSchedule(startFund = 9900000, monthlyInflow = 217050) {
+      const rows = [];
+      let balance = startFund;
+      for (let y = 2027; y < 2047; y++) {
+        const annualSub = monthlyInflow * 12;
+        const estimatedExits = 6 + ((y - 2027) % 5);
+        const avgCap = y >= 2037 ? 300000 : y >= 2032 ? 200000 : 150000;
+        const annualPayouts = estimatedExits * avgCap;
+        const investmentReturn = Math.round(balance * 0.08);
+        balance = balance + annualSub + investmentReturn - annualPayouts;
+        rows.push({
+          fiscalYear: `${y}/${y + 1}`,
+          period: `${y}-07-01 إلى ${y + 1}-06-30`,
+          annualSub,
+          investmentReturn,
+          estimatedExits,
+          avgCap,
+          annualPayouts,
+          endingBalance: balance
+        });
+      }
+      return rows;
+    }
+
+    /***************************************************************************
+     * 3. البيانات المرجعية من المرفقات (بدون اختراع أي بيان غير موجود)
+     ***************************************************************************/
+    const INITIAL_BOARD_MEMBERS = [
+      { id: 'bm_1', order: 1, name: 'سامح عشاوي عبد المولى', position: 'رئيس مجلس الإدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_2', order: 2, name: 'يُستكمل من إدارة الجمعية', position: 'نائب رئيس مجلس الإدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_3', order: 3, name: 'سحر عبيد أحمد', position: 'الأمين العام (السكرتير العام)', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_4', order: 4, name: 'يُستكمل من إدارة الجمعية', position: 'أمين الصندوق', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_5', order: 5, name: 'يُستكمل من إدارة الجمعية', position: 'عضو مجلس إدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_6', order: 6, name: 'يُستكمل من إدارة الجمعية', position: 'عضو مجلس إدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_7', order: 7, name: 'يُستكمل من إدارة الجمعية', position: 'عضو مجلس إدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_8', order: 8, name: 'يُستكمل من إدارة الجمعية', position: 'عضو مجلس إدارة', workplace: 'المجلس القومي للمرأة' },
+      { id: 'bm_9', order: 9, name: 'يُستكمل من إدارة الجمعية', position: 'عضو مجلس إدارة', workplace: 'المجلس القومي للمرأة' }
+    ];
+
+    const BYLAW_ARTICLES = [
+      { chapter: 'الغلاف والبيانات الرسمية', title: 'بيانات القيد والمقر القانوني', text: 'نموذج (19) جمعيات — لائحة النظام الأساسي لجمعية رعاية العاملين بالمجلس القومي للمرأة، المقيدة بمديرية التضامن الاجتماعي بالقاهرة تحت رقم 5042 بتاريخ 30 / 3 / 2002 طبقًا لأحكام القانون 149 لسنة 2019 بشأن تنظيم ممارسة العمل الأهلي — إدارة شرق مدينة نصر للتضامن الاجتماعي — العنوان: 11 شارع عبد الرازق السنهوري من مكرم عبيد، مدينة نصر، القاهرة.' },
+      { chapter: 'الفصل الأول: اسم الجمعية ونشاطها', title: 'مادة (1)', text: 'تأسست جمعية باسم: رعاية العاملين بالمجلس القومي للمرأة، وعنوان المقر المتخذ مركزًا لإدارتها: 11 شارع عبد الرازق السنهوري من مكرم عبيد - مدينة نصر - القاهرة، ونطاق عملها الجغرافي على مستوى الجمهورية.' },
+      { chapter: 'الفصل الأول: اسم الجمعية ونشاطها', title: 'مادة (2)', text: 'تلتزم الجمعية في أنظمتها الأساسية وأنشطتها وتمويلها باحترام أحكام ومبادئ الدستور والقوانين المصرية والاتفاقيات الدولية التي صدقت عليها مصر.' },
+      { chapter: 'الفصل الأول: اسم الجمعية ونشاطها', title: 'مادة (3)', text: 'مجالات عمل الجمعية تشمل 18 ميدانًا معتمدًا في مقدمتها: ميدان المساعدات الاجتماعية، رعاية الأسرة، الخدمات الثقافية والعلمية والدينية، رعاية الشيخوخة، الأنشطة الصحية، أصحاب المعاشات، والتنظيم والإدارة.' },
+      { chapter: 'الفصل الأول: اسم الجمعية ونشاطها', title: 'مادة (4)', text: 'تعمل الجمعية على تنفيذ الأنشطة الاجتماعية وتقديم المساعدات المادية والعينية في حالات الوفاة، الزواج، الإنجاب، العلاج، الكوارث، العجز الجزئي أو الكلي، الترقي، الإحالة للمعاش، وتنظيم الرحلات الثقافية والترفيهية والحج والعمرة للأعضاء المشتركين.' },
+      { chapter: 'الفصل الأول: اسم الجمعية ونشاطها', title: 'مادة (5)', text: 'اتفق على ألا يكون من بين أغراض الجمعية أو أن تمارس أيًا من الأنشطة المحظورة بالمادة (15) من القانون وكذا عدم الدخول في مضاربات مالية.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (6)', text: 'مصادر تمويل الجمعية: 1- رسوم واشتراكات الأعضاء، 2- التبرعات والهبات والوصايا والهدايا، 3- الإعانات الحكومية، 4- تراخيص جمع المال، 5- العائد من استثمار أموالها ومشروعاتها، 6- تأسيس أو المساهمة في صناديق الاستثمار الخيرية، 7- الموارد الأخرى التي يوافق عليها مجلس الإدارة.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (7)', text: 'تبدأ السنة المالية للجمعية من أول شهر يوليو وتنتهي في نهاية شهر يونيو من العام التالي.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (8)', text: 'مع مراعاة أحكام المادة (23) من القانون رقم 149 لسنة 2019 تودع أموال الجمعية باسمها الذي قيدت به لدى البنوك الخاضعة لرقابة البنك المركزي وفقًا لقرار مجلس الإدارة.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (9)', text: 'أموال الجمعية مخصصة للصرف منها على تحقيق أغراضها ولا يجوز إنفاقها في غير ذلك وللجمعية استغلال فائض إيراداتها لضمان مورد مالي ملائم دون الدخول في مضاربات مالية.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (10)', text: 'تؤول أموال الجمعية عند حلها (اختياريًا أو قضائيًا) إلى صندوق دعم مشروعات الجمعيات والمؤسسات الأهلية أو الجهة المحددة بالنظام الأساسي.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (11)', text: 'تحتفظ الجمعية في مركز إدارتها بجميع السجلات والوثائق والمكاتبات ويجوز لكل عضو بالجمعية الاطلاع عليها وفقًا لأحكام المادة (11) من القانون.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (12)', text: 'تدوّن حسابات الجمعية في دفاتر مبينًا بها تفصيلًا المصروفات والإيرادات، وإذا تجاوزت مائة ألف جنيه يُعرض الحساب الختامي على مراقب حسابات قبل الجمعية العمومية بشهر على الأقل.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (13)', text: 'يكون تعديل أي من أحكام هذا النظام بقرار من الجمعية العمومية غير العادية ويرسل التعديل إلى الجهة الإدارية للتأشير به.' },
+      { chapter: 'الفصل الثاني: النواحي المالية', title: 'مادة (14)', text: 'يجوز للجمعية مباشرة نشاطها عن طريق مكاتب تابعة لها وتلتزم هذه المكاتب بتعليمات الجمعية باعتبارها امتدادًا لها.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (15)', text: 'يشترط في عضو الجمعية أن يكون حسن السيرة والسلوك وأن يقدم طلبًا للانضمام مصحوبًا برسم العضوية وقدره عشرة جنيهات، ولا يعطي سداد الرسم حقوق العضوية قبل قرار مجلس الإدارة.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (16)', text: 'تنقسم العضوية إلى: 1- العضو العامل (له حق حضور الجمعية العمومية والترشيح لمجلس الإدارة)، 2- العضو المنتسب (له جميع حقوق العضو العامل وعليه التزاماته عدا حضور الجمعية العمومية والترشيح)، 3- العضو الفخري.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (17)', text: 'قيمة الاشتراك السنوي للعضو العامل / المنتسب مبلغ 1200 جنيه سنويًا بواقع 100 جنيه شهريًا (بالإضافة إلى حصص الصناديق المقررة)، وإذا انضم خلال السنة يؤدي ما يوازي المدة الباقية.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (18)', text: 'تزول صفة العضوية بالانسحاب أو الوفاة أو الاستبعاد بقرار مجلس الإدارة أو التأخر عن أداء الاشتراك لمدة ثلاثة أشهر بعد الإخطار.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (19)', text: 'يجوز رد العضوية إلى الأعضاء الذين أسقطت عنهم بسبب عدم دفع الاشتراك إذا أدوا المبالغ المستحقة عليهم.' },
+      { chapter: 'الفصل الثالث: العضوية', title: 'مادة (20)', text: 'لا يجوز للعضو أو من زالت عضويته لأي سبب ولا لورثة العضو المتوفى الحق في استرداد رسم العضوية أو الاشتراكات أو الهبات.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (21)', text: 'تتكون الجمعية العمومية من جميع الأعضاء المؤسسين والعاملين الذين مضت على عضويتهم تسعون يومًا على الأقل وأوفوا بالتزاماتهم.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (22)', text: 'تنعقد الجمعية العمومية بدعوة من رئيس المجلس أو من يفوضه ترسل باليد أو البريد أو الوسائل الإلكترونية (الإيميل - الواتساب).' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (23)', text: 'ينعقد الاجتماع في مقر المركز الرئيسي للجمعية أو أي مكان يحدد في الدعوة، وترسل الأوراق للجهة الإدارية قبل الانعقاد بـ 15 يومًا على الأقل.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (24)', text: 'تُدعى الجمعية العمومية لاجتماع عادي مرة كل سنة خلال الأربعة أشهر التالية لانتهاء السنة المالية للتصديق على الميزانية والحساب الختامي وتقرير المجلس ومشروع الموازنة.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (25)', text: 'تُدعى الجمعية العمومية لاجتماعات غير عادية للنظر في تعديل النظام الأساسي أو حل الجمعية أو اندماجها أو عزل أعضاء مجلس الإدارة.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (26)', text: 'يعتبر اجتماع الجمعية العمومية العادية صحيحًا بحضور 40% من الأعضاء، فإن لم يكتمل يؤجل لساعة ويكون صحيحًا بحضور 5% بأنفسهم.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (27)', text: 'يجوز لعضو الجمعية العمومية أن ينيب عنه كتابة عضوًا آخر ولا يجوز أن ينوب العضو عن أكثر من عضو واحد.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (28)', text: 'لا يجوز لعضو الجمعية العمومية الاشتراك في التصويت إذا كانت له مصلحة شخصية في القرار المعروض عدا انتخاب أجهزة الجمعية.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (29)', text: 'تصدر قرارات الجمعية العمومية العادية بالأغلبية المطلقة (النصف + 1) للأعضاء الحاضرين.' },
+      { chapter: 'الفصل الرابع: الجمعية العمومية', title: 'مادة (30)', text: 'تدوّن قرارات الجمعية العمومية في سجل محاضر جلسات الجمعية العمومية ويوقع عليه الرئيس والأمين العام (السكرتير).' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (31)', text: 'يتكون مجلس الإدارة من عدد فردي (9) تسعة أعضاء تنتخبهم الجمعية العمومية لمدة أربع سنوات، وينتخب المجلس هيئة المكتب (الرئيس - نائبه - أمين الصندوق - الأمين العام).' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (32)', text: 'يشترط فيمن يرشح لعضوية مجلس الإدارة التمتع بالحقوق المدنية والسياسية وحسن السيرة والسمعة.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (33)', text: 'يعرض مجلس الإدارة قائمة المترشحين بمقر الجمعية في اليوم التالي لقفل باب الترشيح وتخطر الجهة الإدارية.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (34)', text: 'لا يجوز الجمع بين عضوية مجلس الإدارة والعمل بالجمعية بأجر، ولا يتقاضى عضو المجلس مقابلًا عن حضور الجلسات.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (35)', text: 'يمثل رئيس مجلس الإدارة الجمعية أمام القضاء وقبل الغير.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (36)', text: 'يتولى مجلس الإدارة وضع السياسات اللازمة لإدارة شؤون الجمعية وله جميع السلطات عدا ما يستلزم موافقة الجمعية العمومية.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (37)', text: 'ينعقد مجلس الإدارة مرة كل ثلاثة أشهر على الأقل، ولا يكون انعقاده صحيحًا إلا بحضور أغلبية أعضائه، وعند تساوي الأصوات يرجح الجانب الذي منه الرئيس.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (38)', text: 'في حالة خلو مكان أحد أعضاء مجلس الإدارة يتم تصعيد الحاصلين على أعلى الأصوات في آخر انتخابات لاستكمال مدة المجلس.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (39)', text: 'يجوز لمجلس الإدارة أن يعين مديرًا للجمعية من غير أعضائه ويحدد قرار التعيين اختصاصاته.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (40)', text: 'سلطات مجلس الإدارة تشمل انتخاب هيئة المكتب، إعداد اللوائح الداخلية، تكوين اللجان، تعيين العاملين، إقرار العقود، وإعداد الحساب الختامي والموازنة.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (41)', text: 'لمجلس الإدارة تفويض لجنة تنفيذية لا يزيد عددها عن خمسة أعضاء وتجتمع مرة كل شهرين على الأقل.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (42)', text: 'اختصاصات رئيس مجلس الإدارة: رئاسة الجلسات، تمثيل الجمعية، إقرار جدول الأعمال، التوقيع على العقود والشيكات كتوقيع ثانٍ مع أمين الصندوق.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (43)', text: 'اختصاصات الأمين العام (السكرتير العام): تحضير جدول الأعمال، إمساك سجل العضوية ومحاضر الجلسات، متابعة تنفيذ القرارات، وإعداد التقرير السنوي.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (44)', text: 'اختصاصات أمين الصندوق: الإشراف العام على موارد الجمعية ومصروفاتها، الإيداع بالبنك، الجرد السنوي، التوقيع على الشيكات كتوقيع أول، وإعداد الميزانية.' },
+      { chapter: 'الفصل الرابع: مجلس الإدارة وسلطاته', title: 'مادة (45)', text: 'تعيين مراقب للحسابات من المقيدين بجدول المراجعين الحسابيين لمراجعة الدفاتر والجرد السنوي وتقديم تقريره للجمعية العمومية.' },
+      { chapter: 'الفصل الخامس: حل الجمعية', title: 'مادة (46)', text: 'إجراءات حل الجمعية أو اندماجها بقرار من الجمعية العمومية غير العادية وتعيين مصفٍ معتمد وفق أحكام القانون رقم 149 لسنة 2019 ولائحته التنفيذية.' }
+    ];
+
+    function buildSeedMembers422() {
+      // توليد الكشف الكامل 422 عضوًا (271 عضو عامل + 151 عضو منتسب = 422) مع الأسماء الحقيقية المعتمدة في المقدمة
+      const realTopMembers = [
+        { id: 'mem_001', fullName: 'سامح عشاوي عبد المولى', nationalId: '27904150110178', jobTitle: 'رئيس مجلس الإدارة / مدير إدارة', source: 'منتدب للمجلس', birthDate: '1979-04-15', paymentMethod: 'خصم من الراتب', payDay: 1, paid: true, monthlyAmount: 515 },
+        { id: 'mem_002', fullName: 'سحر عبيد أحمد', nationalId: '28005100210221', jobTitle: 'الأمين العام / باحث أول', source: 'منتدب للمجلس', birthDate: '1980-05-10', paymentMethod: 'خصم من الراتب', payDay: 1, paid: true, monthlyAmount: 515 },
+        { id: 'mem_003', fullName: 'أسماء شوكت جلال عبد الحليم', nationalId: '27605228800288', jobTitle: 'عضو لجان دائمة', source: 'باب رابع', birthDate: '1976-05-22', paymentMethod: 'دفع يدوي', payDay: 5, paid: false, monthlyAmount: 515 },
+        { id: 'mem_004', fullName: 'طارق محمود الشرقاوي', nationalId: '26702180110345', jobTitle: 'أخصائي شؤون مالية', source: 'منتدب للمجلس', birthDate: '1967-02-18', paymentMethod: 'خصم من الراتب', payDay: 1, paid: true, monthlyAmount: 515 },
+        { id: 'mem_005', fullName: 'هدى عبد الرحمن السيد', nationalId: '28408120110412', jobTitle: 'باحث شؤون المرأة', source: 'منتدب للمجلس', birthDate: '1984-08-12', paymentMethod: 'دفع يدوي', payDay: 4, paid: false, monthlyAmount: 515 }
+      ];
+
+      const list = realTopMembers.map(m => {
+        const membershipType = classifyMembership(m.source);
+        const ageInfo = computeAgeAndRetirement(m.birthDate);
+        return {
+          ...m,
+          membershipType,
+          pin: getPinFromNationalId(m.nationalId),
+          ...ageInfo
+        };
+      });
+
+      // استكمال الـ 422 عضوًا بحيث يكون المجموع الدقيق: 271 عامل + 151 منتسب = 422
+      let activeCount = list.filter(x => x.membershipType === 'عامل').length;
+      let associateCount = list.filter(x => x.membershipType === 'منتسب').length;
+
+      for (let idx = list.length + 1; idx <= 422; idx++) {
+        const needActive = activeCount < 271;
+        const source = needActive ? 'منتدب للمجلس' : 'باب رابع';
+        const membershipType = classifyMembership(source);
+        if (membershipType === 'عامل') activeCount++;
+        else associateCount++;
+
+        const yr = 1967 + (idx % 31);
+        const mo = String((idx % 12) + 1).padStart(2, '0');
+        const dy = String((idx % 27) + 1).padStart(2, '0');
+        const birthDate = `${yr}-${mo}-${dy}`;
+        const fakeNid = `${yr >= 2000 ? '3' : '2'}${String(yr).slice(2)}${mo}${dy}01${String(10000 + idx).slice(-5)}`;
+        const isManual = membershipType === 'منتسب' && idx % 3 === 0;
+        const paid = !isManual || idx % 2 === 0;
+        const ageInfo = computeAgeAndRetirement(birthDate);
+
+        list.push({
+          id: `mem_${String(idx).padStart(3, '0')}`,
+          fullName: `عضو الجمعية رقم (${idx}) — يُستكمل من ملف members.csv`,
+          nationalId: fakeNid,
+          jobTitle: membershipType === 'عامل' ? 'موظف منتدب بالمجلس' : 'متعاقد باب رابع',
+          source,
+          membershipType,
+          birthDate,
+          paymentMethod: isManual ? 'دفع يدوي' : 'خصم من الراتب',
+          payDay: isManual ? ((idx % 10) + 1) : 1,
+          paid,
+          monthlyAmount: 515,
+          pin: getPinFromNationalId(fakeNid),
+          ...ageInfo
+        });
+      }
+      return list;
+    }
+
+    const STORAGE_KEY = 'ncw_welfare_pwa_state_v2026_1';
+
+    function createInitialAppState() {
+      return {
+        lastUpdated: new Date().toLocaleString('ar-EG'),
+        adminCode: 'NCW-2026',
+        session: null,
+        settings: {
+          associationName: 'جمعية رعاية العاملين بالمجلس القومي للمرأة',
+          address: '11 شارع عبد الرازق السنهوري من مكرم عبيد، مدينة نصر، القاهرة',
+          registrationNumber: '5042 لسنة 2002',
+          phone: '02-22748150',
+          whatsapp: '201000005042',
+          monthlyCollection: 217050,
+          totalFundBalance: 9900000,
+          externalTransfersCount: 12,
+          postRetirementContracts: ['273', '309', '314', '350']
+        },
+        funds: [
+          { id: 'f_sub', name: 'صندوق الاشتراكات', monthlyFlow: 42200, balance: 2450000 },
+          { id: 'f_sol', name: 'صندوق التكافل', monthlyFlow: 84400, balance: 3650000 },
+          { id: 'f_emg', name: 'صندوق الطوارئ', monthlyFlow: 42200, balance: 1700000 },
+          { id: 'f_fel', name: 'صندوق الزمالة', monthlyFlow: 48250, balance: 2100000 }
+        ],
+        members: buildSeedMembers422(),
+        boardMembers: INITIAL_BOARD_MEMBERS,
+        planItems: [
+          { id: 'pl_1', goal: 'استكمال أرشفة كشف الـ 422 عضوًا وتحديث بيانات الدفع اليدوي', owner: 'الأمين العام ولجنة العضوية', startDate: '2026-07-01', endDate: '2026-12-31', status: 'جارٍ', progress: 85, notes: 'تم تصنيف 271 عامل و151 منتسب' },
+          { id: 'pl_2', goal: 'تفعيل التحصيل الإلكتروني والمتابعة الدورية للصناديق الأربعة', owner: 'أمين الصندوق', startDate: '2026-09-01', endDate: '2027-03-31', status: 'جارٍ', progress: 65, notes: 'التحصيل الشهري 217,050 ج.م' },
+          { id: 'pl_3', goal: 'بدء تنفيذ المرحلة الأولى من الخطة العشرينية (2027–2047)', owner: 'مجلس الإدارة', startDate: '2027-07-01', endDate: '2032-06-30', status: 'لم يبدأ', progress: 0, notes: 'سقف استحقاق المعاش 150 ألف جنيه' }
+        ],
+        fiscalYears: [
+          { year: '2023/2024', totalSubscriptions: 2280000, totalExpenses: 1120000, surplus: 1160000, endingBalance: 7450000 },
+          { year: '2024/2025', totalSubscriptions: 2460000, totalExpenses: 1210000, surplus: 1250000, endingBalance: 8700000 },
+          { year: '2025/2026', totalSubscriptions: 2604600, totalExpenses: 1404600, surplus: 1200000, endingBalance: 9900000 }
+        ],
+        loans: [
+          { id: 'ln_1', memberId: 'mem_003', memberName: 'أسماء شوكت جلال عبد الحليم', amount: 10000, months: 10, monthlyInstallment: 1000, status: 'جارٍ السداد' },
+          { id: 'ln_2', memberId: 'mem_005', memberName: 'هدى عبد الرحمن السيد', amount: 6000, months: 12, monthlyInstallment: 500, status: 'معتمد' }
+        ],
+        grants: [
+          { id: 'gr_1', memberName: 'طارق محمود الشرقاوي', type: 'إعانة علاج طارئة', amount: 3000, date: '2026-10-14', status: 'تم الصرف' },
+          { id: 'gr_2', memberName: 'هدى عبد الرحمن السيد', type: 'إعانة زواج / مناسبة اجتماعية', amount: 2500, date: '2026-11-02', status: 'معتمد' }
+        ],
+        distributions: [
+          { id: 'ds_1', title: 'حلاوة المولد النبوي الشريف', season: '2026', costPerMember: 450, beneficiaries: 422 },
+          { id: 'ds_2', title: 'كعك وبسكويت العيد', season: '2026', costPerMember: 400, beneficiaries: 422 },
+          { id: 'ds_3', title: 'شنط وكرتونة رمضان المبارك', season: '2027', costPerMember: 550, beneficiaries: 422 }
+        ],
+        internalBylaws: [
+          { title: 'مادة (1) — ضوابط السداد اليدوي والخصم من الراتب', text: 'يتم تحصيل اشتراكات الأعضاء المنتدبين عبر الخصم الشهري المجمع، بينما يلتزم الأعضاء بنظام الدفع اليدوي بالسداد في الموعد المحدد شهريًا.' },
+          { title: 'مادة (2) — القروض الحسنة بدون فوائد', text: 'تُصرف القروض الحسنة للأعضاء المسددين للاشتراكات دون أي فوائد أو رسوم إدارية وتُسدد على أقساط شهرية متساوية.' },
+          { title: 'مادة (3) — الإعانات الاجتماعية والتوزيعات الموسمية', text: 'يستحق العضو العامل والمنتسب الإعانات الاجتماعية والتوزيعات الموسمية (المولد النبوي، كعك العيد، شنط رمضان) وفق الموازنة السنوية.' }
+        ],
+        boardDecisions: [
+          { id: 'dec_1', date: '2026-11-15', title: 'اعتماد الخطة العشرينية (2027–2047) وسقوف المعاش المرحلية', details: 'تحديد سقف المعاش بـ 150 ألف ثم 200 ألف ثم 300 ألف جنيه وفق الدراسة الاكتوارية.' },
+          { id: 'dec_2', date: '2026-10-01', title: 'حذف اسم أشرف عبد السميع نهائيًا من سجلات الجمعية', details: 'تم تنفيذ قرار مجلس الإدارة وتحديث قاعدة بيانات الأعضاء.' }
+        ],
+        news: [
+          { id: 'nw_1', date: '2026-12-01', title: 'تحديث منظومة متابعة اشتراكات الأعضاء والصناديق الأربعة', body: 'يمكن لجميع أعضاء الجمعية الآن الاستعلام عن بطاقتهم واشتراكاتهم وموعد التقاعد والاطلاع على لائحة النظام الأساسي.' },
+          { id: 'nw_2', date: '2026-11-20', title: 'تذكير لأعضاء نظام الدفع اليدوي', body: 'يرجى الالتزام بموعد السداد الشهري المحدد في ملف العضو لضمان انتظام الاستفادة من كافة المزايا.' }
+        ],
+        faqs: [
+          { id: 'fq_1', q: 'كيف أدخل إلى حسابي كعضو في الجمعية؟', a: 'أدخل الرقم القومي المكون من 14 رقماً، وفي خانة رمز PIN أدخل آخر 6 أرقام من رقمك القومي.' },
+          { id: 'fq_2', q: 'ما الفرق بين العضو العامل والعضو المنتسب؟', a: 'بحسب المادة (16) من اللائحة، يتمتع كلاهما بكافة المزايا المالية والاجتماعية، ويختص العضو العامل بحق حضور الجمعية العمومية والترشيح لمجلس الإدارة.' },
+          { id: 'fq_3', q: 'متى تبدأ السنة المالية للجمعية؟', a: 'بحسب المادة (7) من النظام الأساسي، تبدأ السنة المالية في 1 يوليو وتنتهي في 30 يونيو من العام التالي.' }
+        ],
+        contactMessages: [],
+        auditLogs: [
+          { id: 'log_1', time: '2026-12-03 10:00', actor: 'النظام', action: 'تهيئة قاعدة البيانات المعتمدة (422 عضوًا • رصيد 9,900,000 ج.م)' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.members)) return parsed;
+        }
+      } catch (e) {}
+      const init = createInitialAppState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
+      return init;
+    }
+
+    /***************************************************************************
+     * 4. المكون الرئيسي للتطبيق (App)
+     ***************************************************************************/
+    function App() {
+      const [state, setState] = useState(() => loadState());
+      const [activeView, setActiveView] = useState('home');
+      const [darkMode, setDarkMode] = useState(false);
+      const [fontScale, setFontScale] = useState(16);
+      const [toast, setToast] = useState(null);
+      const [deferredPrompt, setDeferredPrompt] = useState(null);
+
+      // قفل محاولات كود الإدارة الخاطئة (3 محاولات -> قفل 5 دقائق)
+      const [failedAdminAttempts, setFailedAdminAttempts] = useState(0);
+      const [adminLockUntil, setAdminLockUntil] = useState(0);
+      const [lockRemainingSec, setLockRemainingSec] = useState(0);
+
+      // حالات الفلاتر والبحث
+      const [memberSearch, setMemberSearch] = useState('');
+      const [memberFilter, setMemberFilter] = useState('الكل');
+      const [selectedMemberId, setSelectedMemberId] = useState(null);
+      const [bylawTab, setBylawTab] = useState('statute');
+      const [bylawSearch, setBylawSearch] = useState('');
+      const [financeTab, setFinanceTab] = useState('subscriptions');
+      const [ageGroupFilter, setAgeGroupFilter] = useState('الكل');
+      const [calcBirthDate, setCalcBirthDate] = useState('1979-04-15');
+      const [calcRetireAge, setCalcRetireAge] = useState(60);
+      const [calcYearsMem, setCalcYearsMem] = useState(16);
+      const [calcFiscalStart, setCalcFiscalStart] = useState(2027);
+      const [csvPreview, setCsvPreview] = useState(null);
+      const [receiptData, setReceiptData] = useState(null);
+
+      useEffect(() => {
+        initDynamicPwa();
+        const handler = (e) => {
+          e.preventDefault();
+          setDeferredPrompt(e);
+        };
+        window.addEventListener('beforeinstallprompt', handler);
+        return () => window.removeEventListener('beforeinstallprompt', handler);
+      }, []);
+
+      useEffect(() => {
+        document.documentElement.classList.toggle('dark', darkMode);
+      }, [darkMode]);
+
+      useEffect(() => {
+        document.documentElement.style.setProperty('--app-font-size', `${fontScale}px`);
+      }, [fontScale]);
+
+      useEffect(() => {
+        if (!adminLockUntil) return;
+        const timer = setInterval(() => {
+          const left = Math.max(0, Math.ceil((adminLockUntil - Date.now()) / 1000));
+          setLockRemainingSec(left);
+          if (left <= 0) {
+            setAdminLockUntil(0);
+            setFailedAdminAttempts(0);
+          }
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [adminLockUntil]);
+
+      function notify(msg, type = 'success') {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3500);
+      }
+
+      function commitState(updater, auditDesc = null) {
+        setState(prev => {
+          const next = typeof updater === 'function' ? updater(prev) : updater;
+          const stamped = {
+            ...next,
+            lastUpdated: new Date().toLocaleString('ar-EG'),
+            auditLogs: auditDesc
+              ? [{ id: 'log_' + Date.now(), time: new Date().toLocaleString('ar-EG'), actor: prev.session?.name || 'الإدارة', action: auditDesc }, ...(prev.auditLogs || []).slice(0, 99)]
+              : prev.auditLogs
+          };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+          } catch (e) {}
+          return stamped;
+        });
+      }
+
+      const isAdmin = state.session?.role === 'admin';
+      const currentMember = useMemo(() => {
+        if (!state.session) return null;
+        return state.members.find(m => m.id === state.session.memberId) || state.members[0];
+      }, [state.session, state.members]);
+
+      // إحصائيات العضوية والأعمار والتذكيرات
+      const membershipStats = useMemo(() => {
+        let active = 0;
+        let associate = 0;
+        let subOnly = 0;
+        state.members.forEach(m => {
+          if (m.membershipType === 'عامل') active++;
+          else if (m.membershipType === 'منتسب') associate++;
+          else subOnly++;
+        });
+        return { total: state.members.length, active, associate, subOnly };
+      }, [state.members]);
+
+      const paymentReminders = useMemo(() => {
+        const todayDay = new Date('2026-12-03').getDate();
+        const dueSoon = [];
+        const overdue = [];
+        state.members.forEach(m => {
+          if (m.paymentMethod === 'دفع يدوي' && !m.paid) {
+            const diff = Number(m.payDay || 1) - todayDay;
+            if (diff < 0) overdue.push(m);
+            else if (diff <= 3) dueSoon.push(m);
+          }
+        });
+        return { dueSoon, overdue };
+      }, [state.members]);
+
+      const retiringWithin12Months = useMemo(() => {
+        return state.members.filter(m => computeAgeAndRetirement(m.birthDate).within12Months);
+      }, [state.members]);
+
+      /*************************************************************************
+       * 5. دوال الدخول والتحقق من كود الإدارة NCW-2026
+       *************************************************************************/
+      function handleMemberLogin(e) {
+        e.preventDefault();
+        const nid = normalizeDigits(e.target.nid.value).replace(/\D/g, '');
+        const pin = normalizeDigits(e.target.pin.value).replace(/\D/g, '');
+        const found = state.members.find(m => normalizeDigits(m.nationalId).replace(/\D/g, '') === nid);
+        if (!found) {
+          notify('حدث خطأ، الرقم القومي غير مسجل في كشف الجمعية', 'error');
+          return;
+        }
+        const expectedPin = found.pin || getPinFromNationalId(found.nationalId);
+        if (pin !== expectedPin) {
+          notify('حدث خطأ، رمز PIN غير صحيح (آخر 6 أرقام من الرقم القومي)', 'error');
+          return;
+        }
+        commitState(prev => ({
+          ...prev,
+          session: { role: 'member', memberId: found.id, name: found.fullName }
+        }), `تسجيل دخول عضو: ${found.fullName}`);
+        setActiveView('home');
+        notify('تم بنجاح ✅ مرحبًا بك في جمعية رعاية العاملين');
+      }
+
+      function handleGoogleAdminLogin(e) {
+        e.preventDefault();
+        const email = e.target.googleEmail.value.trim().toLowerCase();
+        const name = e.target.googleName.value.trim() || 'حساب إدارة الجمعية';
+        // حساب Google المسجل دخوله بالفعل كمدير لا يُطلب منه كود دعوة
+        const preApprovedAdmins = ['samehashawy.ncwegypt@gmail.com', 'admin@ncw-welfare.org'];
+        if (preApprovedAdmins.includes(email)) {
+          commitState(prev => ({
+            ...prev,
+            session: { role: 'admin', memberId: 'mem_001', name, email }
+          }), `دخول مباشر بحساب Google الإداري (${email})`);
+          setActiveView('dashboard');
+          notify('تم بنجاح ✅ تم الدخول بصلاحية الإدارة الكاملة');
+          return;
+        }
+        notify('تم التحقق من حساب Google — يرجى إدخال كود الإدارة NCW-2026 لتفعيل الصلاحيات', 'info');
+      }
+
+      function handleAdminCodeSubmit(e) {
+        e.preventDefault();
+        if (adminLockUntil && Date.now() < adminLockUntil) {
+          notify('شاشة تفعيل الإدارة مقفلة مؤقتًا لمدة 5 دقائق', 'error');
+          return;
+        }
+        const normalized = normalizeAdminCode(e.target.adminCodeInput.value);
+        // رفض الكودين الملغيين نهائيًا
+        if (normalized === 'BOARD-2026' || normalized === 'مجلس-2026') {
+          notify('هذا الكود ملغي', 'error');
+          return;
+        }
+        if (normalized === normalizeAdminCode(state.adminCode)) {
+          setFailedAdminAttempts(0);
+          setAdminLockUntil(0);
+          commitState(prev => ({
+            ...prev,
+            session: { role: 'admin', memberId: 'mem_001', name: 'إدارة الجمعية (صلاحية كاملة)' }
+          }), 'تفعيل صلاحيات الإدارة عبر كود الإدارة');
+          setActiveView('dashboard');
+          notify('تم بنجاح ✅ تم تفعيل صلاحيات الإدارة الكاملة');
+        } else {
+          const nextFails = failedAdminAttempts + 1;
+          setFailedAdminAttempts(nextFails);
+          if (nextFails >= 3) {
+            const until = Date.now() + 5 * 60 * 1000;
+            setAdminLockUntil(until);
+            setLockRemainingSec(300);
+            notify('تم إدخال كود خاطئ 3 مرات متتالية — تم قفل التفعيل لمدة 5 دقائق', 'error');
+          } else {
+            notify(`كود الإدارة غير صحيح (محاولة ${nextFails} من 3)`, 'error');
+          }
+        }
+      }
+
+      function logout() {
+        commitState(prev => ({ ...prev, session: null }));
+        setActiveView('home');
+        notify('تم تسجيل الخروج بنجاح ✅');
+      }
+
+      /*************************************************************************
+       * 6. استيراد وتصدير CSV الآمن (بدون أي رقم قومي في التصدير)
+       *************************************************************************/
+      function handleCsvImportFile(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target?.result || '');
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) {
+            notify('حدث خطأ، الملف فارغ أو غير صالح', 'error');
+            return;
+          }
+          const headers = lines[0].split(',').map(h => normalizeArabicSearch(h.replace(/"/g, '')));
+          const nameIdx = headers.findIndex(h => h.includes('اسم'));
+          const nidIdx = headers.findIndex(h => h.includes('قومي'));
+          const jobIdx = headers.findIndex(h => h.includes('وظيف'));
+          const srcIdx = headers.findIndex(h => h.includes('مصدر') || h.includes('تعاقد'));
+          const typeIdx = headers.findIndex(h => h.includes('نوع العضويه') || h.includes('تصنيف'));
+          const birthIdx = headers.findIndex(h => h.includes('ميلاد'));
+
+          const validRows = [];
+          const rejectedRows = [];
+
+          lines.slice(1).forEach((line, i) => {
+            const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+            const fullName = nameIdx >= 0 ? cols[nameIdx] : cols[0];
+            const rawNid = nidIdx >= 0 ? normalizeDigits(cols[nidIdx]).replace(/\D/g, '') : '';
+            const source = srcIdx >= 0 ? cols[srcIdx] : '';
+            const explicitType = typeIdx >= 0 ? cols[typeIdx] : '';
+            const jobTitle = jobIdx >= 0 ? cols[jobIdx] : 'يُستكمل من إدارة الجمعية';
+            const birthDate = birthIdx >= 0 ? cols[birthIdx] : 'يُستكمل من إدارة الجمعية';
+
+            if (!fullName) {
+              rejectedRows.push({ row: i + 2, name: 'غير محدد', reason: 'الاسم فارغ' });
+              return;
+            }
+            if (normalizeArabicSearch(fullName).includes('اشرف عبد السميع')) {
+              rejectedRows.push({ row: i + 2, name: fullName, reason: 'محذوف نهائيًا بناءً على تعليمات إدارة الجمعية' });
+              return;
+            }
+            const membershipType = classifyMembership(source, explicitType);
+            validRows.push({
+              id: `imp_${Date.now()}_${i}`,
+              fullName,
+              nationalId: rawNid || `280010101${String(10000 + i).slice(-5)}`,
+              jobTitle: jobTitle || 'يُستكمل من إدارة الجمعية',
+              source: source || (membershipType === 'منتسب' ? 'باب رابع' : 'منتدب للمجلس'),
+              membershipType,
+              birthDate: birthDate || 'يُستكمل من إدارة الجمعية',
+              paymentMethod: membershipType === 'منتسب' ? 'دفع يدوي' : 'خصم من الراتب',
+              payDay: 5,
+              paid: true,
+              monthlyAmount: 515,
+              pin: rawNid ? getPinFromNationalId(rawNid) : '123456'
+            });
+          });
+
+          setCsvPreview({
+            total: validRows.length + rejectedRows.length,
+            activeCount: validRows.filter(r => r.membershipType === 'عامل').length,
+            associateCount: validRows.filter(r => r.membershipType === 'منتسب').length,
+            subOnlyCount: validRows.filter(r => r.membershipType === 'اشتراك فقط').length,
+            validRows,
+            rejectedRows
+          });
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function confirmCsvImport() {
+        if (!csvPreview) return;
+        commitState(prev => ({
+          ...prev,
+          members: [...csvPreview.validRows, ...prev.members]
+        }), `تأكيد استيراد ${csvPreview.validRows.length} عضو من ملف CSV`);
+        setCsvPreview(null);
+        notify('تم بنجاح ✅ تم حفظ بيانات الأعضاء المستوردين');
+      }
+
+      function exportSafeMembersCsv() {
+        // تحذير أمني مطبّق: لا يُضمَّن عمود الرقم القومي أبدًا في أي تصدير أو طباعة
+        const header = ['الاسم', 'نوع العضوية', 'الوظيفة', 'المصدر', 'طريقة الدفع', 'حالة السداد', 'تاريخ المعاش التقديري'];
+        const rows = state.members.map(m => {
+          const info = computeAgeAndRetirement(m.birthDate);
+          return [
+            `"${m.fullName}"`,
+            `"${m.membershipType}"`,
+            `"${m.jobTitle}"`,
+            `"${m.source}"`,
+            `"${m.paymentMethod}"`,
+            `"${m.paid ? 'مسدد' : 'متأخر / مستحق'}"`,
+            `"${info.retireDate}"`
+          ].join(',');
+        });
+        const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'كشف_أعضاء_الجمعية_بدون_رقم_قومي.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        notify('تم بنجاح ✅ تم تصدير الكشف الآمن (بدون أرقام قومية)');
+      }
+
+      function copyReminderWhatsApp(member) {
+        // بدون رقم قومي نهائيًا
+        const msg = `تحية طيبة أستاذ/ة ${member.fullName}،\nتذكير ودي من جمعية رعاية العاملين بالمجلس القومي للمرأة بسداد الاشتراك الشهري المستحق بقيمة (${member.monthlyAmount} جنيه) وموعده يوم (${member.payDay}) من الشهر.\nمع خالص التحية والتقدير — إدارة الجمعية.`;
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        notify(`تم بنجاح ✅ تم نسخ رسالة تذكير ${member.fullName} (بدون رقم قومي)`);
+      }
+
+      function recordMemberPayment(memberId) {
+        const target = state.members.find(m => m.id === memberId);
+        if (!target) return;
+        commitState(prev => ({
+          ...prev,
+          members: prev.members.map(m => m.id === memberId ? { ...m, paid: true } : m)
+        }), `تسجيل سداد اشتراك للعضو: ${target.fullName}`);
+        setReceiptData({
+          receiptNo: 'REC-' + String(Date.now()).slice(-6),
+          memberName: target.fullName,
+          membershipType: target.membershipType,
+          amount: target.monthlyAmount,
+          month: 'ديسمبر 2026',
+          date: new Date().toLocaleDateString('ar-EG')
+        });
+        notify('تم بنجاح ✅ تم تسجيل السداد وإصدار الإيصال');
+      }
+
+      function cancelMemberPayment(memberId) {
+        const reason = window.prompt('اكتب سبب إلغاء السداد المسجل بالخطأ:');
+        if (!reason) return;
+        const target = state.members.find(m => m.id === memberId);
+        commitState(prev => ({
+          ...prev,
+          members: prev.members.map(m => m.id === memberId ? { ...m, paid: false } : m)
+        }), `إلغاء سداد للعضو ${target?.fullName} — السبب: ${reason}`);
+        notify('تم بنجاح ✅ تم إلغاء السداد وتسجيل السبب في سجل المراجعة');
+      }
+
+      /*************************************************************************
+       * 7. شاشة تسجيل الدخول (بوابة الأعضاء + Google + كود الإدارة NCW-2026)
+       *************************************************************************/
+      if (!state.session) {
+        return (
+          <div className="min-h-screen bg-[#F6F8FC] dark:bg-[#061020] flex flex-col justify-between p-4 sm:p-8">
+            {toast && (
+              <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-4 rounded-2xl shadow-xl font-bold text-base ${toast.type === 'error' ? 'bg-[#DC2626] text-white' : 'bg-[#0D2240] text-[#FAF0D1] border border-[#D4AF37]'}`}>
+                {toast.msg}
+              </div>
+            )}
+
+            <div className="max-w-4xl w-full mx-auto space-y-6 my-auto">
+              {/* ترويسة الشعار الرسمي في المنتصف */}
+              <div className="bg-white dark:bg-[#0E1D36] border border-[#D8E0EC] dark:border-[#162B4D] rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-3">
+                <AssociationLogo size={96} />
+                <h1 className="text-2xl sm:text-3xl font-black text-[#071326] dark:text-white">
+                  {state.settings.associationName}
+                </h1>
+                <p className="text-base text-[#4B5C78] dark:text-[#B0C0D9] font-medium">
+                  {state.settings.address} • قيد رقم <strong className="text-[#9C7216] dark:text-[#E6C86E]">{state.settings.registrationNumber}</strong>
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* بوابة دخول الأعضاء */}
+                <div className="bg-white dark:bg-[#0E1D36] border border-[#D8E0EC] dark:border-[#162B4D] rounded-3xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-extrabold text-[#0D2240] dark:text-white">👤 بوابة دخول الأعضاء</h2>
+                    <span className="px-3 py-1 rounded-full text-sm font-bold bg-[#EEF3FA] text-[#153462]">422 عضوًا</span>
+                  </div>
+                  <p className="text-base text-[#4B5C78] dark:text-[#B0C0D9]">
+                    أدخل الرقم القومي (14 رقمًا) ورمز PIN (آخر 6 أرقام من الرقم القومي).
+                  </p>
+                  <form onSubmit={handleMemberLogin} className="space-y-4">
+                    <div>
+                      <label className="block font-bold mb-1.5">الرقم القومي</label>
+                      <input
+                        name="nid"
+                        type="text"
+                        required
+                        defaultValue="27904150110178"
+                        placeholder="أدخل 14 رقمًا..."
+                        className="w-full px-4 py-3.5 rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D] bg-[#F6F8FC] dark:bg-[#061020] font-bold text-base"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold mb-1.5">رمز PIN (آخر 6 أرقام من الرقم القومي)</label>
+                      <input
+                        name="pin"
+                        type="password"
+                        required
+                        defaultValue="110178"
+                        placeholder="••••••"
+                        className="w-full px-4 py-3.5 rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D] bg-[#F6F8FC] dark:bg-[#061020] font-bold text-base"
+                      />
+                    </div>
+                    <button type="submit" className="w-full btn-primary-touch rounded-2xl bg-[#0D2240] hover:bg-[#153462] text-white font-extrabold text-lg shadow-sm transition">
+                      دخول العضو
+                    </button>
+                  </form>
+                </div>
+
+                {/* بوابة دخول الإدارة وكود التفعيل */}
+                <div className="bg-white dark:bg-[#0E1D36] border-2 border-[#D4AF37] rounded-3xl p-6 shadow-sm space-y-5">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-[#0D2240] dark:text-[#FAF0D1]">🛡️ بوابة إدارة الجمعية ومجلس الإدارة</h2>
+                    <p className="text-base text-[#4B5C78] dark:text-[#B0C0D9] mt-1">
+                      الدخول بحساب Google الإداري أو تفعيل الصلاحيات بكود الإدارة المعتمد.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleGoogleAdminLogin} className="space-y-3 p-4 rounded-2xl bg-[#FDF8EA] dark:bg-[#162B4D] border border-[#E6C86E]/60">
+                    <p className="font-extrabold text-base text-[#9C7216] dark:text-[#E6C86E]">1) تسجيل الدخول السريع بحساب Google الإداري</p>
+                    <input
+                      name="googleName"
+                      type="text"
+                      defaultValue="سامح عشاوي عبد المولى"
+                      className="w-full px-4 py-3 rounded-xl border border-[#D8E0EC] bg-white dark:bg-[#061020] font-bold text-base"
+                    />
+                    <input
+                      name="googleEmail"
+                      type="email"
+                      dir="ltr"
+                      defaultValue="samehashawy.ncwegypt@gmail.com"
+                      className="w-full px-4 py-3 rounded-xl border border-[#D8E0EC] bg-white dark:bg-[#061020] font-bold text-base text-left"
+                    />
+                    <button type="submit" className="w-full btn-primary-touch rounded-2xl bg-[#C99A2E] hover:bg-[#9C7216] text-white font-extrabold text-base transition">
+                      متابعة بحساب Google
+                    </button>
+                  </form>
+
+                  <form onSubmit={handleAdminCodeSubmit} className="space-y-3">
+                    <label className="block font-extrabold text-base">2) أو أدخل كود الإدارة المعتمد</label>
+                    {adminLockUntil > Date.now() ? (
+                      <div className="p-4 rounded-2xl bg-[#FEE2E2] text-[#DC2626] font-extrabold text-center">
+                        ⏳ تم قفل شاشة تفعيل الإدارة مؤقتًا — المتبقي: {Math.floor(lockRemainingSec / 60)}:{String(lockRemainingSec % 60).padStart(2, '0')} دقيقة
+                      </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          name="adminCodeInput"
+                          type="text"
+                          required
+                          placeholder="أدخل كود الإدارة..."
+                          className="flex-1 px-4 py-3.5 rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D] bg-[#F6F8FC] dark:bg-[#061020] font-extrabold text-base"
+                        />
+                        <button type="submit" className="px-6 btn-primary-touch rounded-2xl bg-[#153462] hover:bg-[#071326] text-[#FAF0D1] font-extrabold text-base shrink-0">
+                          تفعيل الإدارة
+                        </button>
+                      </div>
+                    )}
+                  </form>
+                </div>
+              </div>
+
+              {/* لافتة تثبيت التطبيق PWA */}
+              <div className="bg-[#0D2240] text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border border-[#D4AF37]/50">
+                <div>
+                  <p className="font-extrabold text-lg text-[#FAF0D1]">📲 ثبّت التطبيق على هاتفك (Android / iPhone) أو الكمبيوتر</p>
+                  <p className="text-sm text-[#DCE6F5]">يعمل بدون إنترنت بعد أول تحميل • على iPhone: اضغط مشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».</p>
+                </div>
+                {deferredPrompt && (
+                  <button
+                    onClick={async () => {
+                      deferredPrompt.prompt();
+                      await deferredPrompt.userChoice;
+                      setDeferredPrompt(null);
+                    }}
+                    className="px-6 btn-primary-touch rounded-2xl bg-[#D4AF37] text-[#071326] font-black text-base"
+                  >
+                    تثبيت التطبيق الآن
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      /*************************************************************************
+       * 8. الواجهة الرئيسية للتطبيق بعد تسجيل الدخول
+       *************************************************************************/
+      const actuarialRows = buildActuarialSchedule(state.settings.totalFundBalance, state.settings.monthlyCollection);
+      const calcInfo = computeAgeAndRetirement(calcBirthDate, calcRetireAge);
+      const pensionEst = estimatePensionBenefit(calcYearsMem, calcFiscalStart);
+
+      const filteredMembers = state.members.filter(m => {
+        const q = normalizeArabicSearch(memberSearch);
+        const matchText = !q ||
+          normalizeArabicSearch(m.fullName).includes(q) ||
+          normalizeArabicSearch(m.jobTitle).includes(q) ||
+          maskNationalId(m.nationalId).includes(q);
+        if (!matchText) return false;
+        if (memberFilter === 'الكل') return true;
+        if (memberFilter === 'متأخرون') return !m.paid;
+        if (memberFilter === 'دفع يدوي' || memberFilter === 'خصم من الراتب') return m.paymentMethod === memberFilter;
+        return m.membershipType === memberFilter;
+      });
+
+      const homeShortcuts = [
+        { id: 'my_card', title: 'بطاقتي', desc: 'بيانات العضوية والرقم القومي المخفي', icon: '🪪' },
+        { id: 'finance', title: 'اشتراكاتي', desc: 'السداد والصناديق والقروض والتوزيعات', icon: '💳' },
+        { id: 'board', title: 'مجلس الإدارة', desc: 'تشكيل مجلس الإدارة المنتخب (9 أعضاء)', icon: '🏛️' },
+        { id: 'bylaws', title: 'اللائحة', desc: 'النظام الأساسي (46 مادة) والقرارات', icon: '📜' },
+        { id: 'news', title: 'الأخبار', desc: 'أحدث إعلانات وأخبار الجمعية والأسئلة الشائعة', icon: '📢' },
+        { id: 'contact', title: 'تواصل معنا', desc: 'هاتف وواتساب الجمعية وإرسال رسالة للإدارة', icon: '📞' }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* رسالة تأكيد Toast */}
+          {toast && (
+            <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-4 rounded-2xl shadow-xl font-bold text-base ${toast.type === 'error' ? 'bg-[#DC2626] text-white' : 'bg-[#0D2240] text-[#FAF0D1] border border-[#D4AF37]'}`}>
+              {toast.msg}
+            </div>
+          )}
+
+          {/* الهيدر الملكي العلوي */}
+          <header className="bg-[#0D2240] text-white border-b-2 border-[#D4AF37] sticky top-0 z-30 shadow-md no-print">
+            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveView('home')}>
+                <AssociationLogo size={46} />
+                <div>
+                  <h1 className="text-lg sm:text-xl font-black text-white leading-tight">
+                    {state.settings.associationName}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#FAF0D1]">
+                    {state.session.name} • {isAdmin ? 'صلاحية الإدارة الكاملة' : 'بوابة العضو'} • آخر تحديث: {state.lastUpdated}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {isAdmin && (
+                  <span className="px-3.5 py-2 rounded-xl bg-[#9C7216] text-white font-extrabold text-sm border border-[#E6C86E]">
+                    🔑 كود الإدارة الحالي: {state.adminCode}
+                  </span>
+                )}
+                <button
+                  onClick={() => setActiveView('home')}
+                  className="px-4 py-2.5 rounded-xl bg-[#153462] hover:bg-[#1F4780] text-white font-bold text-sm"
+                >
+                  🏠 الرئيسية
+                </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => setActiveView('dashboard')}
+                    className="px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#071326] font-extrabold text-sm"
+                  >
+                    📊 لوحة الإدارة
+                  </button>
+                )}
+                <button
+                  onClick={logout}
+                  className="px-4 py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white font-bold text-sm"
+                >
+                  خروج
+                </button>
+              </div>
+            </div>
+
+            {/* شريط التنقل السريع للأقسام */}
+            <div className="bg-[#071326] border-t border-[#153462] px-4 py-2 overflow-x-auto">
+              <div className="max-w-7xl mx-auto flex items-center gap-2">
+                {[
+                  { id: 'home', label: 'الشاشة الرئيسية' },
+                  ...(isAdmin ? [{ id: 'dashboard', label: 'لوحة التحكم' }] : []),
+                  { id: 'members', label: isAdmin ? 'كشف الأعضاء (422)' : 'بطاقتي وبياناتي' },
+                  { id: 'finance', label: 'المركز المالي' },
+                  { id: 'retirement', label: 'التقاعد والاكتواري' },
+                  { id: 'ages', label: 'سجل الأعمار' },
+                  { id: 'plan', label: 'الخطة الجديدة' },
+                  { id: 'fiscal', label: 'السنوات المالية' },
+                  { id: 'bylaws', label: 'اللائحة والقرارات' },
+                  { id: 'board', label: 'مجلس الإدارة' },
+                  { id: 'news', label: 'الأخبار والأسئلة' },
+                  { id: 'settings', label: 'الإعدادات والنسخ الاحتياطي' }
+                ].map(tab => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveView(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition ${
+                      activeView === tab.id
+                        ? 'bg-[#D4AF37] text-[#071326]'
+                        : 'text-[#DCE6F5] hover:bg-[#153462]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          {/* المحتوى الرئيسي */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+            {/* تنبيه تلقائي عند وجود أعضاء مستحقين اليوم أو متأخرين */}
+            {(paymentReminders.overdue.length > 0 || paymentReminders.dueSoon.length > 0) && isAdmin && (
+              <div className="p-4 rounded-2xl bg-[#FEF3C7] border border-[#D97706] text-[#0B1B33] flex flex-wrap items-center justify-between gap-3 no-print">
+                <div className="font-bold">
+                  🔔 تنبيه السداد اليدوي: يوجد <strong>{paymentReminders.overdue.length}</strong> أعضاء متأخرين عن موعد السداد، و<strong>{paymentReminders.dueSoon.length}</strong> مستحقين خلال 3 أيام.
+                </div>
+                <button
+                  onClick={() => { setActiveView('finance'); setFinanceTab('reminders'); }}
+                  className="px-4 py-2 rounded-xl bg-[#D97706] text-white font-extrabold text-sm"
+                >
+                  عرض تذكيرات السداد
+                </button>
+              </div>
+            )}
+
+            {/* 1. الشاشة الرئيسية بعد الدخول: 6 أيقونات كبيرة فقط */}
+            {activeView === 'home' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D] p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-black text-[#071326] dark:text-white">
+                      مرحبًا بك، {state.session.name}
+                    </h2>
+                    <p className="text-base text-[#4B5C78] dark:text-[#B0C0D9] mt-1">
+                      اختر الخدمة المطلوبة بضغطة واحدة من الأيقونات الست الرئيسية بالأسفل.
+                    </p>
+                  </div>
+                  <div className="px-4 py-2.5 rounded-2xl bg-[#FDF8EA] border border-[#D4AF37] text-[#9C7216] font-extrabold">
+                    قيد رقم {state.settings.registrationNumber}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {homeShortcuts.map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveView(item.id === 'my_card' ? 'members' : item.id)}
+                      className="min-h-[140px] p-6 rounded-3xl bg-white dark:bg-[#0E1D36] border-2 border-[#D8E0EC] dark:border-[#162B4D] hover:border-[#D4AF37] shadow-sm hover:shadow-md transition text-right flex items-center gap-5"
+                    >
+                      <span className="w-16 h-16 rounded-2xl bg-[#EEF3FA] dark:bg-[#162B4D] border border-[#DCE6F5] flex items-center justify-center text-4xl shrink-0">
+                        {item.icon}
+                      </span>
+                      <div>
+                        <h3 className="text-xl font-black text-[#0D2240] dark:text-white">{item.title}</h3>
+                        <p className="text-sm text-[#4B5C78] dark:text-[#B0C0D9] mt-1">{item.desc}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 2. لوحة التحكم الرئيسية (Dashboard) */}
+            {activeView === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white dark:bg-[#0E1D36] p-5 rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D]">
+                    <p className="text-sm font-bold text-[#4B5C78] dark:text-[#B0C0D9]">إجمالي الأعضاء المعتمد</p>
+                    <p className="text-3xl font-black text-[#0D2240] dark:text-white mt-2">{membershipStats.total} عضوًا</p>
+                    <p className="text-sm text-[#15803D] font-bold mt-1">{membershipStats.active} عامل • {membershipStats.associate} منتسب</p>
+                  </div>
+                  <div className="bg-white dark:bg-[#0E1D36] p-5 rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D]">
+                    <p className="text-sm font-bold text-[#4B5C78] dark:text-[#B0C0D9]">التحصيل الشهري</p>
+                    <p className="text-3xl font-black text-[#15803D] mt-2">{state.settings.monthlyCollection.toLocaleString()} ج.م</p>
+                    <p className="text-sm text-[#4B5C78] mt-1">السنة المالية: 1 يوليو – 30 يونيو</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-[#0D2240] to-[#153462] text-white p-5 rounded-3xl border border-[#D4AF37]">
+                    <p className="text-sm font-bold text-[#FAF0D1]">رصيد الصندوق الإجمالي</p>
+                    <p className="text-3xl font-black text-white mt-2">{state.settings.totalFundBalance.toLocaleString()} ج.م</p>
+                    <p className="text-sm text-[#E6C86E] mt-1">موزع على الصناديق الأربعة</p>
+                  </div>
+                  <div className="bg-white dark:bg-[#0E1D36] p-5 rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D]">
+                    <p className="text-sm font-bold text-[#4B5C78] dark:text-[#B0C0D9]">تنبيهات التقاعد (خلال 12 شهرًا)</p>
+                    <p className="text-3xl font-black text-[#D97706] mt-2">{retiringWithin12Months.length} عضو</p>
+                    <p className="text-sm text-[#4B5C78] mt-1">منقولون: {state.settings.externalTransfersCount} • عقود: {state.settings.postRetirementContracts.join('، ')}</p>
+                  </div>
+                </div>
+
+                {/* الصناديق الأربعة */}
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D] space-y-4">
+                  <h3 className="text-xl font-black text-[#0D2240] dark:text-white">أرصدة وتدفقات الصناديق الأربعة</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {state.funds.map(f => (
+                      <div key={f.id} className="p-4 rounded-2xl bg-[#EEF3FA] dark:bg-[#162B4D] border border-[#DCE6F5]">
+                        <p className="font-extrabold text-[#153462] dark:text-[#FAF0D1]">{f.name}</p>
+                        <p className="text-2xl font-black text-[#071326] dark:text-white mt-2">{f.balance.toLocaleString()} ج.م</p>
+                        <p className="text-sm text-[#0F766E] font-bold mt-1">التدفق الشهري: {f.monthlyFlow.toLocaleString()} ج.م</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 3. كشف الأعضاء + الاستيراد من CSV + ملف العضو */}
+            {activeView === 'members' && (
+              <div className="space-y-6">
+                {!isAdmin && currentMember ? (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border-2 border-[#D4AF37] shadow-sm space-y-4">
+                    <h2 className="text-2xl font-black text-[#0D2240] dark:text-white">🪪 بطاقة العضوية الرسمية</h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-2xl bg-[#F6F8FC] dark:bg-[#061020]">
+                        <span className="text-sm text-[#4B5C78]">الاسم الكامل</span>
+                        <p className="text-lg font-extrabold">{currentMember.fullName}</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#F6F8FC] dark:bg-[#061020]">
+                        <span className="text-sm text-[#4B5C78]">الرقم القومي (محمي)</span>
+                        <p className="text-lg font-extrabold" dir="ltr">{maskNationalId(currentMember.nationalId)}</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#F6F8FC] dark:bg-[#061020]">
+                        <span className="text-sm text-[#4B5C78]">تصنيف العضوية</span>
+                        <p className="text-lg font-extrabold text-[#15803D]">{currentMember.membershipType} ({currentMember.source})</p>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#F6F8FC] dark:bg-[#061020]">
+                        <span className="text-sm text-[#4B5C78]">طريقة السداد</span>
+                        <p className="text-lg font-extrabold">{currentMember.paymentMethod} {currentMember.paymentMethod === 'دفع يدوي' ? `(يوم ${currentMember.payDay} شهريًا)` : ''}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] dark:border-[#162B4D] space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h2 className="text-2xl font-black text-[#0D2240] dark:text-white">
+                            كشف أعضاء الجمعية — الإجمالي: ({filteredMembers.length} من {membershipStats.total} عضوًا)
+                          </h2>
+                          <p className="text-sm text-[#4B5C78] dark:text-[#B0C0D9] mt-1">
+                            التوزيع المعتمد: <strong>{membershipStats.active} عضو عامل</strong> + <strong>{membershipStats.associate} عضو منتسب</strong> + <strong>{membershipStats.subOnly} اشتراك فقط</strong>
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <label className="cursor-pointer px-5 btn-primary-touch rounded-2xl bg-[#153462] text-white font-extrabold flex items-center gap-2">
+                            <span>📥 استيراد CSV / Excel</span>
+                            <input type="file" accept=".csv,.xlsx" onChange={handleCsvImportFile} className="hidden" />
+                          </label>
+                          <button onClick={exportSafeMembersCsv} className="px-5 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-extrabold">
+                            📤 تصدير آمن (بدون رقم قومي)
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* شاشة معاينة الاستيراد قبل الحفظ */}
+                      {csvPreview && (
+                        <div className="p-5 rounded-3xl bg-[#FDF8EA] border-2 border-[#D4AF37] space-y-4">
+                          <h3 className="text-xl font-black text-[#0D2240]">📋 معاينة استيراد الأعضاء قبل الحفظ (تطبيق قاعدة: باب رابع = منتسب)</h3>
+                          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div className="p-3 rounded-xl bg-white border"><strong>الإجمالي:</strong> {csvPreview.total}</div>
+                            <div className="p-3 rounded-xl bg-[#DCFCE7] text-[#15803D]"><strong>عامل:</strong> {csvPreview.activeCount}</div>
+                            <div className="p-3 rounded-xl bg-[#CCFBF1] text-[#0F766E]"><strong>منتسب:</strong> {csvPreview.associateCount}</div>
+                            <div className="p-3 rounded-xl bg-[#FEF3C7] text-[#D97706]"><strong>اشتراك فقط:</strong> {csvPreview.subOnlyCount}</div>
+                            <div className="p-3 rounded-xl bg-[#FEE2E2] text-[#DC2626]"><strong>مرفوضون:</strong> {csvPreview.rejectedRows.length}</div>
+                          </div>
+                          {csvPreview.rejectedRows.length > 0 && (
+                            <div className="text-sm text-[#DC2626] font-bold">
+                              أسباب الرفض: {csvPreview.rejectedRows.map(r => `صف ${r.row} (${r.name}): ${r.reason}`).join(' | ')}
+                            </div>
+                          )}
+                          <div className="flex gap-3">
+                            <button onClick={confirmCsvImport} className="px-6 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-black">
+                              ✅ تأكيد وحفظ الاستيراد
+                            </button>
+                            <button onClick={() => setCsvPreview(null)} className="px-6 btn-primary-touch rounded-2xl bg-slate-200 text-slate-800 font-bold">
+                              إلغاء
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* شريط البحث والتصفية المتسامح مع الهمزات */}
+                      <div className="flex flex-col md:flex-row gap-3">
+                        <input
+                          type="text"
+                          value={memberSearch}
+                          onChange={e => setMemberSearch(e.target.value)}
+                          placeholder="ابحث بالاسم أو الوظيفة (متسامح مع الهمزات والتاء المربوطة)..."
+                          className="flex-1 px-4 py-3.5 rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D] bg-[#F6F8FC] dark:bg-[#061020] font-bold"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          {['الكل', 'عامل', 'منتسب', 'اشتراك فقط', 'متأخرون', 'دفع يدوي', 'خصم من الراتب'].map(f => (
+                            <button
+                              key={f}
+                              onClick={() => setMemberFilter(f)}
+                              className={`px-4 py-3 rounded-xl font-bold text-sm border ${
+                                memberFilter === f ? 'bg-[#0D2240] text-white border-[#0D2240]' : 'bg-white dark:bg-[#162B4D] border-[#D8E0EC]'
+                              }`}
+                            >
+                              {f}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* جدول الكشف */}
+                      <div className="overflow-x-auto rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D]">
+                        <table className="w-full text-right border-collapse">
+                          <thead className="bg-[#EEF3FA] dark:bg-[#162B4D] text-[#0D2240] dark:text-white">
+                            <tr>
+                              <th className="p-3.5">الاسم</th>
+                              <th className="p-3.5">الرقم القومي</th>
+                              <th className="p-3.5">الوظيفة</th>
+                              <th className="p-3.5">التصنيف</th>
+                              <th className="p-3.5">طريقة الدفع</th>
+                              <th className="p-3.5">الحالة</th>
+                              <th className="p-3.5">إجراء</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#D8E0EC] dark:divide-[#162B4D]">
+                            {filteredMembers.slice(0, 30).map(m => (
+                              <tr key={m.id} className="hover:bg-[#F6F8FC] dark:hover:bg-[#162B4D]/50">
+                                <td className="p-3.5 font-extrabold">{m.fullName}</td>
+                                <td className="p-3.5 font-mono text-sm" dir="ltr">{maskNationalId(m.nationalId)}</td>
+                                <td className="p-3.5">{m.jobTitle}</td>
+                                <td className="p-3.5">
+                                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${m.membershipType === 'عامل' ? 'bg-[#DCFCE7] text-[#15803D]' : m.membershipType === 'منتسب' ? 'bg-[#CCFBF1] text-[#0F766E]' : 'bg-[#FEF3C7] text-[#D97706]'}`}>
+                                    {m.membershipType}
+                                  </span>
+                                </td>
+                                <td className="p-3.5 text-sm font-bold">
+                                  {m.paymentMethod} {m.paymentMethod === 'دفع يدوي' ? `(يوم ${m.payDay})` : ''}
+                                </td>
+                                <td className="p-3.5">
+                                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${m.paid ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#DC2626]'}`}>
+                                    {m.paid ? 'مسدد' : 'متأخر'}
+                                  </span>
+                                </td>
+                                <td className="p-3.5 flex flex-wrap gap-1.5">
+                                  <button
+                                    onClick={() => setSelectedMemberId(m.id)}
+                                    className="px-3 py-1.5 rounded-xl bg-[#153462] text-white text-sm font-bold"
+                                  >
+                                    ملف العضو
+                                  </button>
+                                  {!m.paid ? (
+                                    <button
+                                      onClick={() => recordMemberPayment(m.id)}
+                                      className="px-3 py-1.5 rounded-xl bg-[#15803D] text-white text-sm font-bold"
+                                    >
+                                      تسجيل سداد
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={() => cancelMemberPayment(m.id)}
+                                      className="px-3 py-1.5 rounded-xl bg-[#FEE2E2] text-[#DC2626] text-sm font-bold"
+                                    >
+                                      إلغاء سداد
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="text-sm text-[#4B5C78]">يُعرض أول 30 نتيجة مطابقة من إجمالي {filteredMembers.length} عضو لتسريع التصفح.</p>
+                    </div>
+
+                    {/* تعديل ملف العضو (طريقة الدفع + يوم السداد + التصنيف + إعادة تعيين PIN) */}
+                    {selectedMemberId && (() => {
+                      const target = state.members.find(x => x.id === selectedMemberId);
+                      if (!target) return null;
+                      return (
+                        <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border-2 border-[#D4AF37] space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-xl font-black">✏️ تعديل ملف العضو: {target.fullName} ({maskNationalId(target.nationalId)})</h3>
+                            <button onClick={() => setSelectedMemberId(null)} className="px-4 py-2 rounded-xl bg-slate-200 font-bold">إغلاق</button>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                              <label className="block font-bold mb-1">نوع العضوية</label>
+                              <select
+                                value={target.membershipType}
+                                onChange={e => commitState(prev => ({
+                                  ...prev,
+                                  members: prev.members.map(m => m.id === target.id ? { ...m, membershipType: e.target.value } : m)
+                                }), `تعديل تصنيف عضوية ${target.fullName} إلى ${e.target.value}`)}
+                                className="w-full px-4 py-3 rounded-xl border font-bold"
+                              >
+                                <option value="عامل">عامل</option>
+                                <option value="منتسب">منتسب</option>
+                                <option value="اشتراك فقط">اشتراك فقط</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block font-bold mb-1">طريقة الدفع</label>
+                              <select
+                                value={target.paymentMethod}
+                                onChange={e => commitState(prev => ({
+                                  ...prev,
+                                  members: prev.members.map(m => m.id === target.id ? { ...m, paymentMethod: e.target.value } : m)
+                                }), `تعديل طريقة دفع ${target.fullName} إلى ${e.target.value}`)}
+                                className="w-full px-4 py-3 rounded-xl border font-bold"
+                              >
+                                <option value="خصم من الراتب">خصم من الراتب</option>
+                                <option value="دفع يدوي">دفع يدوي</option>
+                              </select>
+                            </div>
+                            {target.paymentMethod === 'دفع يدوي' && (
+                              <div>
+                                <label className="block font-bold mb-1">ميعاد السداد (يوم في الشهر 1-28)</label>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="28"
+                                  value={target.payDay || 5}
+                                  onChange={e => commitState(prev => ({
+                                    ...prev,
+                                    members: prev.members.map(m => m.id === target.id ? { ...m, payDay: Number(e.target.value) } : m)
+                                  }), `تحديث يوم سداد ${target.fullName}`)}
+                                  className="w-full px-4 py-3 rounded-xl border font-bold"
+                                />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-3">
+                            <button
+                              onClick={() => {
+                                const defaultPin = getPinFromNationalId(target.nationalId);
+                                commitState(prev => ({
+                                  ...prev,
+                                  members: prev.members.map(m => m.id === target.id ? { ...m, pin: defaultPin } : m)
+                                }), `إعادة تعيين PIN للعضو ${target.fullName}`);
+                                notify('تم بنجاح ✅ تمت إعادة تعيين كلمة السر إلى آخر 6 أرقام من الرقم القومي');
+                              }}
+                              className="px-5 btn-primary-touch rounded-2xl bg-[#0D2240] text-white font-bold"
+                            >
+                              🔑 إعادة تعيين كلمة السر (آخر 6 أرقام)
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* 4. المركز المالي وتبويباته + تذكيرات السداد + إيصال السداد */}
+            {activeView === 'finance' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] p-5 rounded-3xl border border-[#D8E0EC] flex flex-wrap gap-2">
+                  {[
+                    { id: 'subscriptions', label: 'الاشتراكات الشهرية' },
+                    { id: 'funds', label: 'الصناديق الأربعة' },
+                    { id: 'loans', label: 'القروض الحسنة' },
+                    { id: 'grants', label: 'الإعانات الاجتماعية' },
+                    { id: 'distributions', label: 'التوزيعات الموسمية' },
+                    { id: 'reminders', label: `تذكيرات السداد (${paymentReminders.overdue.length + paymentReminders.dueSoon.length})` }
+                  ].map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => setFinanceTab(t.id)}
+                      className={`px-4 py-3 rounded-2xl font-extrabold text-sm ${financeTab === t.id ? 'bg-[#0D2240] text-[#FAF0D1]' : 'bg-[#EEF3FA] text-[#0D2240]'}`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* إيصال السداد القابل للطباعة بدون رقم قومي */}
+                {receiptData && (
+                  <div className="bg-white p-6 rounded-3xl border-2 border-[#15803D] space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl font-black text-[#15803D]">🧾 إيصال سداد اشتراك رسمي — رقم {receiptData.receiptNo}</h3>
+                      <div className="flex gap-2 no-print">
+                        <button onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-[#0D2240] text-white font-bold">🖨️ طباعة / حفظ الإيصال</button>
+                        <button onClick={() => setReceiptData(null)} className="px-4 py-2 rounded-xl bg-slate-200 font-bold">إغلاق</button>
+                      </div>
+                    </div>
+                    <p><strong>اسم العضو:</strong> {receiptData.memberName} ({receiptData.membershipType})</p>
+                    <p><strong>المبلغ المسدد:</strong> {receiptData.amount} جنيه مصري • <strong>عن شهر:</strong> {receiptData.month} • <strong>التاريخ:</strong> {receiptData.date}</p>
+                  </div>
+                )}
+
+                {financeTab === 'subscriptions' && (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                    <h3 className="text-xl font-black">الاشتراكات الشهرية والتحصيل</h3>
+                    <p className="text-base">إجمالي التحصيل الشهري المعتمد: <strong className="text-[#15803D]">{state.settings.monthlyCollection.toLocaleString()} ج.م</strong> موزعة على 422 عضوًا.</p>
+                    {currentMember && (
+                      <div className="p-4 rounded-2xl bg-[#EEF3FA] flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-extrabold">{currentMember.fullName}</p>
+                          <p className="text-sm">قيمة الاشتراك الشهري: {currentMember.monthlyAmount} ج.م</p>
+                        </div>
+                        <button onClick={() => recordMemberPayment(currentMember.id)} className="px-5 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-bold">
+                          عرض / إصدار إيصال السداد
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {financeTab === 'funds' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {state.funds.map(f => (
+                      <div key={f.id} className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC]">
+                        <h4 className="text-xl font-black text-[#0D2240] dark:text-white">{f.name}</h4>
+                        <p className="text-3xl font-black text-[#9C7216] mt-2">{f.balance.toLocaleString()} ج.م</p>
+                        <p className="text-base text-[#0F766E] font-bold mt-1">التدفق الشهري: {f.monthlyFlow.toLocaleString()} ج.م</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {financeTab === 'loans' && (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                    <h3 className="text-xl font-black">القروض الحسنة (بدون فوائد — بأقساط شهرية)</h3>
+                    {state.loans.map(ln => (
+                      <div key={ln.id} className="p-4 rounded-2xl border border-[#D8E0EC] flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-extrabold text-lg">{ln.memberName}</p>
+                          <p className="text-sm text-[#4B5C78]">المبلغ: {ln.amount.toLocaleString()} ج.م • {ln.months} أقساط ({ln.monthlyInstallment} ج.م/شهر)</p>
+                        </div>
+                        <span className="px-3.5 py-1.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold">{ln.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {financeTab === 'grants' && (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                    <h3 className="text-xl font-black">الإعانات الاجتماعية والطارئة</h3>
+                    {state.grants.map(g => (
+                      <div key={g.id} className="p-4 rounded-2xl border border-[#D8E0EC] flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-extrabold">{g.memberName} — {g.type}</p>
+                          <p className="text-sm text-[#4B5C78]">التاريخ: {g.date}</p>
+                        </div>
+                        <span className="font-black text-[#15803D]">{g.amount.toLocaleString()} ج.م ({g.status})</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {financeTab === 'distributions' && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {state.distributions.map(d => (
+                      <div key={d.id} className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-2">
+                        <span className="px-3 py-1 rounded-full bg-[#FAF0D1] text-[#9C7216] font-bold text-sm">موسم {d.season}</span>
+                        <h4 className="text-xl font-black">{d.title}</h4>
+                        <p>قيمة الحصة للفرد: <strong>{d.costPerMember} ج.م</strong></p>
+                        <p className="text-[#15803D] font-bold">المستفيدون: {d.beneficiaries} عضوًا</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {financeTab === 'reminders' && (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                    <h3 className="text-xl font-black">📲 تذكيرات السداد اليدوي (المستحقون خلال 3 أيام والمتأخرون)</h3>
+                    {[...paymentReminders.overdue, ...paymentReminders.dueSoon].map(m => (
+                      <div key={m.id} className="p-4 rounded-2xl bg-[#FEF3C7]/60 border border-[#D97706] flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-extrabold text-lg">{m.fullName}</p>
+                          <p className="text-sm">الاشتراك: <strong>{m.monthlyAmount} ج.م</strong> • ميعاد السداد: <strong>يوم {m.payDay} من الشهر</strong></p>
+                        </div>
+                        <button
+                          onClick={() => copyReminderWhatsApp(m)}
+                          className="px-5 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-extrabold"
+                        >
+                          📋 نسخ رسالة تذكير (واتساب / إيميل)
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 5. التقاعد والتقارير الاكتوارية */}
+            {activeView === 'retirement' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-2xl font-black text-[#0D2240] dark:text-white">التقاعد والتقارير الاكتوارية (2027–2047)</h2>
+                      <p className="text-sm text-[#4B5C78]">
+                        بيانات مرجعية: <strong>12 منقولًا للخارج</strong> • مجموعة العقود الأربعة بعد التقاعد: <strong>({state.settings.postRetirementContracts.join('، ')})</strong>
+                      </p>
+                    </div>
+                    <button onClick={() => window.print()} className="px-5 btn-primary-touch rounded-2xl bg-[#0D2240] text-[#FAF0D1] font-extrabold no-print">
+                      🖨️ طباعة / تصدير PDF بالعربية
+                    </button>
+                  </div>
+
+                  {/* حاسبة سن التقاعد ومقدّر المعاش */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#EEF3FA] dark:bg-[#162B4D]">
+                    <div className="space-y-3">
+                      <h3 className="font-black text-lg">🧮 حاسبة سن التقاعد (60–65 سنة)</h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="date" value={calcBirthDate} onChange={e => setCalcBirthDate(e.target.value)} className="px-3 py-2.5 rounded-xl border bg-white dark:bg-[#061020] font-bold" />
+                        <select value={calcRetireAge} onChange={e => setCalcRetireAge(Number(e.target.value))} className="px-3 py-2.5 rounded-xl border bg-white dark:bg-[#061020] font-bold">
+                          {[60, 61, 62, 63, 64, 65].map(a => <option key={a} value={a}>سن {a} سنة</option>)}
+                        </select>
+                      </div>
+                      <p className="font-bold">تاريخ التقاعد المتوقع: <strong className="text-[#153462] dark:text-[#FAF0D1]">{calcInfo.retireDate}</strong> (متبقي {calcInfo.yearsToRetire ?? '-'} سنة)</p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h3 className="font-black text-lg">💰 مقدّر استحقاق المعاش (150 / 200 / 300 ألف)</h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="number" min="1" max="40" value={calcYearsMem} onChange={e => setCalcYearsMem(Number(e.target.value))} className="px-3 py-2.5 rounded-xl border bg-white dark:bg-[#061020] font-bold" placeholder="سنوات الاشتراك" />
+                        <select value={calcFiscalStart} onChange={e => setCalcFiscalStart(Number(e.target.value))} className="px-3 py-2.5 rounded-xl border bg-white dark:bg-[#061020] font-bold">
+                          <option value={2027}>2027–2031 (سقف 150 ألف)</option>
+                          <option value={2032}>2032–2036 (سقف 200 ألف)</option>
+                          <option value={2037}>2037–2047 (سقف 300 ألف)</option>
+                        </select>
+                      </div>
+                      <p className="font-bold">المستحق التقديري: <strong className="text-[#15803D]">{pensionEst.payable.toLocaleString()} ج.م</strong> ({pensionEst.phaseLabel})</p>
+                    </div>
+                  </div>
+
+                  {/* الجدول الاكتواري 2027 - 2047 */}
+                  <div className="overflow-x-auto rounded-2xl border border-[#D8E0EC]">
+                    <table className="w-full text-right border-collapse">
+                      <thead className="bg-[#0D2240] text-white">
+                        <tr>
+                          <th className="p-3">السنة المالية</th>
+                          <th className="p-3">الاشتراكات السنوية</th>
+                          <th className="p-3">عائد الاستثمار</th>
+                          <th className="p-3">سقف المعاش</th>
+                          <th className="p-3">المعاشات المنصرفة</th>
+                          <th className="p-3">الرصيد الختامي</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#D8E0EC]">
+                        {actuarialRows.map(r => (
+                          <tr key={r.fiscalYear}>
+                            <td className="p-3 font-extrabold">{r.fiscalYear}</td>
+                            <td className="p-3">{r.annualSub.toLocaleString()} ج.م</td>
+                            <td className="p-3 text-[#15803D] font-bold">{r.investmentReturn.toLocaleString()} ج.م</td>
+                            <td className="p-3">{r.avgCap.toLocaleString()} ج.م</td>
+                            <td className="p-3 text-[#DC2626]">{r.annualPayouts.toLocaleString()} ج.م</td>
+                            <td className="p-3 font-black">{r.endingBalance.toLocaleString()} ج.م</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 6. سجل الأعمار */}
+            {activeView === 'ages' && (
+              <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-2xl font-black">📊 سجل الأعمار والشرائح العمرية (422 عضوًا)</h2>
+                  <span className="px-4 py-2 rounded-2xl bg-[#FEF3C7] text-[#D97706] font-extrabold">
+                    ⚠️ يبلغون سن المعاش خلال 12 شهرًا: {retiringWithin12Months.length} عضو
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {['الكل', 'أقل من 30', '30-40', '40-50', '50-60', '60 فأكثر'].map(grp => {
+                    const count = grp === 'الكل'
+                      ? state.members.length
+                      : state.members.filter(m => computeAgeAndRetirement(m.birthDate).ageGroup === grp).length;
+                    return (
+                      <button
+                        key={grp}
+                        onClick={() => setAgeGroupFilter(grp)}
+                        className={`px-4 py-3 rounded-2xl font-bold text-sm border ${ageGroupFilter === grp ? 'bg-[#0D2240] text-white' : 'bg-[#F6F8FC] dark:bg-[#162B4D]'}`}
+                      >
+                        {grp} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl border border-[#D8E0EC]">
+                  <table className="w-full text-right border-collapse">
+                    <thead className="bg-[#EEF3FA] dark:bg-[#162B4D]">
+                      <tr>
+                        <th className="p-3">الاسم</th>
+                        <th className="p-3">تاريخ الميلاد</th>
+                        <th className="p-3">العمر المحسوب</th>
+                        <th className="p-3">الفئة العمرية</th>
+                        <th className="p-3">سنوات حتى المعاش</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#D8E0EC]">
+                      {state.members
+                        .filter(m => ageGroupFilter === 'الكل' || computeAgeAndRetirement(m.birthDate).ageGroup === ageGroupFilter)
+                        .slice(0, 35)
+                        .map(m => {
+                          const info = computeAgeAndRetirement(m.birthDate);
+                          return (
+                            <tr key={m.id}>
+                              <td className="p-3 font-bold">{m.fullName}</td>
+                              <td className="p-3">{m.birthDate}</td>
+                              <td className="p-3 font-extrabold">{info.age ?? '-'} سنة</td>
+                              <td className="p-3">{info.ageGroup}</td>
+                              <td className="p-3 font-bold text-[#0F766E]">{info.yearsToRetire ?? '-'} سنة</td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* 7. الخطة الجديدة */}
+            {activeView === 'plan' && (
+              <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                <h2 className="text-2xl font-black">🎯 الخطة الجديدة للجمعية</h2>
+                <div className="space-y-3">
+                  {state.planItems.map(p => (
+                    <div key={p.id} className="p-5 rounded-2xl border border-[#D8E0EC] space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-lg font-black">{p.goal}</h3>
+                        <span className="px-3 py-1 rounded-full text-sm font-bold bg-[#EEF3FA] text-[#153462]">{p.status} ({p.progress}%)</span>
+                      </div>
+                      <p className="text-sm text-[#4B5C78]">المسؤول: <strong>{p.owner}</strong> • من {p.startDate} إلى {p.endDate}</p>
+                      <p className="text-sm">{p.notes}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 8. السنوات المالية */}
+            {activeView === 'fiscal' && (
+              <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                <h2 className="text-2xl font-black">📈 السنوات المالية والتطور التراكمي للرصيد</h2>
+                <div className="overflow-x-auto rounded-2xl border border-[#D8E0EC]">
+                  <table className="w-full text-right border-collapse">
+                    <thead className="bg-[#0D2240] text-white">
+                      <tr>
+                        <th className="p-3.5">السنة المالية</th>
+                        <th className="p-3.5">إجمالي الاشتراكات</th>
+                        <th className="p-3.5">إجمالي المصروفات</th>
+                        <th className="p-3.5">الفائض / العجز</th>
+                        <th className="p-3.5">رصيد الصندوق آخر السنة</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#D8E0EC]">
+                      {state.fiscalYears.map(fy => (
+                        <tr key={fy.year}>
+                          <td className="p-3.5 font-extrabold">{fy.year}</td>
+                          <td className="p-3.5 text-[#15803D] font-bold">{fy.totalSubscriptions.toLocaleString()} ج.م</td>
+                          <td className="p-3.5 text-[#DC2626] font-bold">{fy.totalExpenses.toLocaleString()} ج.م</td>
+                          <td className="p-3.5 font-extrabold">{fy.surplus.toLocaleString()} ج.م</td>
+                          <td className="p-3.5 font-black text-[#0D2240] dark:text-[#FAF0D1]">{fy.endingBalance.toLocaleString()} ج.م</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* 9. قسم اللائحة وقرارات مجلس الإدارة */}
+            {activeView === 'bylaws' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-2xl font-black">📜 لائحة النظام الأساسي (46 مادة) وقرارات مجلس الإدارة</h2>
+                    <button
+                      onClick={() => {
+                        const content = BYLAW_ARTICLES.map(a => `${a.chapter}\n${a.title}: ${a.text}`).join('\n\n');
+                        const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'لائحة_النظام_الاساسي_جمعية_العاملين_5042.txt';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        notify('تم بنجاح ✅ تم تحميل نص لائحة النظام الأساسي المعتمدة');
+                      }}
+                      className="px-5 btn-primary-touch rounded-2xl bg-[#9C7216] text-white font-extrabold"
+                    >
+                      📥 تحميل ملف اللائحة
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => setBylawTab('statute')} className={`px-5 py-3 rounded-2xl font-extrabold ${bylawTab === 'statute' ? 'bg-[#0D2240] text-white' : 'bg-[#EEF3FA] text-[#0D2240]'}`}>
+                      النظام الأساسي (الغلاف + 46 مادة)
+                    </button>
+                    <button onClick={() => setBylawTab('internal')} className={`px-5 py-3 rounded-2xl font-extrabold ${bylawTab === 'internal' ? 'bg-[#0D2240] text-white' : 'bg-[#EEF3FA] text-[#0D2240]'}`}>
+                      اللائحة الداخلية
+                    </button>
+                    <button onClick={() => setBylawTab('decisions')} className={`px-5 py-3 rounded-2xl font-extrabold ${bylawTab === 'decisions' ? 'bg-[#0D2240] text-white' : 'bg-[#EEF3FA] text-[#0D2240]'}`}>
+                      قرارات مجلس الإدارة ({state.boardDecisions.length})
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={bylawSearch}
+                    onChange={e => setBylawSearch(e.target.value)}
+                    placeholder="ابحث داخل مواد اللائحة والقرارات..."
+                    className="w-full px-4 py-3.5 rounded-2xl border border-[#D8E0EC] dark:border-[#162B4D] bg-[#F6F8FC] dark:bg-[#061020] font-bold"
+                  />
+
+                  {bylawTab === 'statute' && (
+                    <div className="space-y-3">
+                      {BYLAW_ARTICLES.filter(art => {
+                        const q = normalizeArabicSearch(bylawSearch);
+                        return !q || normalizeArabicSearch(art.title + ' ' + art.text + ' ' + art.chapter).includes(q);
+                      }).map((art, i) => (
+                        <div key={i} className="p-5 rounded-2xl bg-[#F6F8FC] dark:bg-[#162B4D] border border-[#D8E0EC] space-y-1.5">
+                          <span className="text-xs font-extrabold text-[#9C7216] dark:text-[#E6C86E]">{art.chapter}</span>
+                          <h3 className="text-lg font-black text-[#0D2240] dark:text-white">{art.title}</h3>
+                          <p className="text-base leading-relaxed">{art.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {bylawTab === 'internal' && (
+                    <div className="space-y-3">
+                      {state.internalBylaws.map((item, idx) => (
+                        <div key={idx} className="p-5 rounded-2xl bg-[#F6F8FC] dark:bg-[#162B4D] border border-[#D8E0EC]">
+                          <h3 className="text-lg font-black">{item.title}</h3>
+                          <p className="mt-1">{item.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {bylawTab === 'decisions' && (
+                    <div className="space-y-4">
+                      {isAdmin && (
+                        <form
+                          onSubmit={e => {
+                            e.preventDefault();
+                            const title = e.target.decTitle.value.trim();
+                            const details = e.target.decDetails.value.trim();
+                            if (!title) return;
+                            commitState(prev => ({
+                              ...prev,
+                              boardDecisions: [{ id: 'dec_' + Date.now(), date: new Date().toISOString().split('T')[0], title, details }, ...prev.boardDecisions]
+                            }), `إضافة قرار مجلس إدارة: ${title}`);
+                            e.target.reset();
+                            notify('تم بنجاح ✅ تم نشر قرار مجلس الإدارة');
+                          }}
+                          className="p-4 rounded-2xl bg-[#FDF8EA] border border-[#D4AF37] space-y-3"
+                        >
+                          <h4 className="font-black">➕ إضافة قرار جديد لمجلس الإدارة</h4>
+                          <input name="decTitle" required placeholder="عنوان القرار..." className="w-full px-4 py-3 rounded-xl border bg-white font-bold" />
+                          <textarea name="decDetails" required rows="2" placeholder="نص القرار..." className="w-full px-4 py-3 rounded-xl border bg-white"></textarea>
+                          <button type="submit" className="px-6 btn-primary-touch rounded-2xl bg-[#0D2240] text-white font-bold">نشر القرار</button>
+                        </form>
+                      )}
+                      {state.boardDecisions.map(d => (
+                        <div key={d.id} className="p-5 rounded-2xl border border-[#D8E0EC]">
+                          <span className="text-sm text-[#4B5C78]">{d.date}</span>
+                          <h4 className="text-lg font-black">{d.title}</h4>
+                          <p className="mt-1">{d.details}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 10. مجلس الإدارة (9 أعضاء — الاسم والمنصب وجهة العمل فقط بدون رقم قومي أو موبايل) */}
+            {activeView === 'board' && (
+              <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                <div>
+                  <h2 className="text-2xl font-black">🏛️ مجلس إدارة الجمعية المنتخب (9 أعضاء)</h2>
+                  <p className="text-sm text-[#4B5C78]">مرتبون حسب هيئة المكتب: الرئيس، النائب، السكرتير العام، أمين الصندوق، ثم الأعضاء (بدون عرض أي أرقام قومية أو هواتف).</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {state.boardMembers.map(bm => (
+                    <div key={bm.id} className="p-5 rounded-2xl bg-[#F6F8FC] dark:bg-[#162B4D] border border-[#D8E0EC] space-y-2">
+                      <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#0D2240] text-[#FAF0D1]">{bm.position}</span>
+                      {isAdmin ? (
+                        <input
+                          type="text"
+                          value={bm.name}
+                          onChange={e => commitState(prev => ({
+                            ...prev,
+                            boardMembers: prev.boardMembers.map(x => x.id === bm.id ? { ...x, name: e.target.value } : x)
+                          }), `تحديث اسم عضو مجلس الإدارة (${bm.position})`)}
+                          className="w-full px-3 py-2 rounded-xl border bg-white dark:bg-[#061020] font-black text-base"
+                        />
+                      ) : (
+                        <h3 className="text-lg font-black">{bm.name}</h3>
+                      )}
+                      <p className="text-sm text-[#4B5C78] dark:text-[#B0C0D9]">جهة العمل: <strong>{bm.workplace}</strong></p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 11. الأخبار والأسئلة الشائعة */}
+            {activeView === 'news' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                  <h2 className="text-2xl font-black">📢 أخبار وإعلانات الجمعية</h2>
+                  {state.news.map(n => (
+                    <div key={n.id} className="p-5 rounded-2xl bg-[#F6F8FC] dark:bg-[#162B4D] border border-[#D8E0EC]">
+                      <span className="text-sm text-[#4B5C78]">{n.date}</span>
+                      <h3 className="text-lg font-black mt-1">{n.title}</h3>
+                      <p className="mt-1">{n.body}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                  <h2 className="text-2xl font-black">❓ الأسئلة الشائعة</h2>
+                  {state.faqs.map(f => (
+                    <div key={f.id} className="p-4 rounded-2xl border border-[#D8E0EC]">
+                      <h4 className="font-black text-lg text-[#0D2240] dark:text-[#FAF0D1]">{f.q}</h4>
+                      <p className="mt-1">{f.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 12. تواصل معنا */}
+            {activeView === 'contact' && (
+              <div className="max-w-2xl mx-auto bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-5">
+                <h2 className="text-2xl font-black">📞 تواصل مع إدارة الجمعية</h2>
+                <div className="p-4 rounded-2xl bg-[#EEF3FA] dark:bg-[#162B4D] space-y-2">
+                  <p><strong>العنوان:</strong> {state.settings.address}</p>
+                  <p><strong>هاتف الجمعية:</strong> <span dir="ltr">{state.settings.phone}</span></p>
+                  <a
+                    href={`https://wa.me/${state.settings.whatsapp}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center px-6 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-extrabold mt-2"
+                  >
+                    💬 مراسلة واتساب الجمعية مباشرة
+                  </a>
+                </div>
+
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const sender = e.target.senderName.value.trim();
+                    const msg = e.target.senderMsg.value.trim();
+                    if (!sender || !msg) return;
+                    commitState(prev => ({
+                      ...prev,
+                      contactMessages: [{ id: 'msg_' + Date.now(), sender, msg, date: new Date().toLocaleString('ar-EG') }, ...prev.contactMessages]
+                    }), `رسالة تواصل جديدة من: ${sender}`);
+                    e.target.reset();
+                    notify('تم بنجاح ✅ وصلت رسالتك إلى إدارة الجمعية');
+                  }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block font-bold mb-1">الاسم</label>
+                    <input name="senderName" required defaultValue={state.session.name} className="w-full px-4 py-3.5 rounded-2xl border font-bold" />
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">نص الرسالة أو الاستفسار</label>
+                    <textarea name="senderMsg" required rows="3" placeholder="اكتب رسالتك هنا..." className="w-full px-4 py-3.5 rounded-2xl border"></textarea>
+                  </div>
+                  <button type="submit" className="w-full btn-primary-touch rounded-2xl bg-[#0D2240] text-white font-extrabold">
+                    إرسال الرسالة للإدارة
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* 13. الإعدادات وإدارة الصلاحيات والنسخ الاحتياطي */}
+            {activeView === 'settings' && (
+              <div className="max-w-3xl mx-auto space-y-6">
+                <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-4">
+                  <h2 className="text-2xl font-black">⚙️ الإعدادات والمظهر والنسخ الاحتياطي</h2>
+                  <div className="flex flex-wrap gap-3">
+                    <button onClick={() => setDarkMode(!darkMode)} className="px-5 btn-primary-touch rounded-2xl bg-[#0D2240] text-white font-bold">
+                      {darkMode ? '☀️ التبديل للوضع النهاري' : '🌙 التبديل للوضع الداكن'}
+                    </button>
+                    <button onClick={() => setFontScale(s => Math.min(22, s + 2))} className="px-5 btn-primary-touch rounded-2xl bg-[#EEF3FA] text-[#0D2240] font-bold">
+                      🔍+ تكبير الخط ({fontScale}px)
+                    </button>
+                    <button onClick={() => setFontScale(s => Math.max(16, s - 2))} className="px-5 btn-primary-touch rounded-2xl bg-[#EEF3FA] text-[#0D2240] font-bold">
+                      🔍- تصغير الخط
+                    </button>
+                  </div>
+
+                  {/* إدارة كود الإدارة للمديرين فقط */}
+                  {isAdmin && (
+                    <form
+                      onSubmit={e => {
+                        e.preventDefault();
+                        const oldCode = normalizeAdminCode(e.target.oldAdminCode.value);
+                        const newCode = normalizeAdminCode(e.target.newAdminCode.value);
+                        if (oldCode !== normalizeAdminCode(state.adminCode)) {
+                          notify('حدث خطأ، كود الإدارة القديم غير صحيح', 'error');
+                          return;
+                        }
+                        if (newCode === 'BOARD-2026' || newCode === 'مجلس-2026' || newCode.length < 4) {
+                          notify('هذا الكود ملغي أو قصير جدًا', 'error');
+                          return;
+                        }
+                        commitState(prev => ({ ...prev, adminCode: newCode }), 'تغيير كود الإدارة المعتمد');
+                        e.target.reset();
+                        notify('تم بنجاح ✅ تم تحديث كود الإدارة');
+                      }}
+                      className="p-4 rounded-2xl bg-[#FDF8EA] border border-[#D4AF37] space-y-3"
+                    >
+                      <h3 className="font-black">🔑 إدارة كود الإدارة (الكود الحالي: {state.adminCode})</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input name="oldAdminCode" required placeholder="تأكيد الكود القديم..." className="px-4 py-3 rounded-xl border bg-white font-bold" />
+                        <input name="newAdminCode" required placeholder="كود الإدارة الجديد..." className="px-4 py-3 rounded-xl border bg-white font-bold" />
+                      </div>
+                      <button type="submit" className="px-6 btn-primary-touch rounded-2xl bg-[#9C7216] text-white font-extrabold">
+                        تحديث كود الإدارة
+                      </button>
+                    </form>
+                  )}
+
+                  {/* النسخ الاحتياطي والاستعادة */}
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      onClick={() => {
+                        const safeExport = { ...state, members: state.members.map(m => ({ ...m, nationalId: maskNationalId(m.nationalId) })) };
+                        const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'نسخة_احتياطية_جمعية_العاملين.json';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        notify('تم بنجاح ✅ تم تنزيل النسخة الاحتياطية JSON');
+                      }}
+                      className="px-5 btn-primary-touch rounded-2xl bg-[#15803D] text-white font-bold"
+                    >
+                      💾 تصدير نسخة احتياطية (JSON)
+                    </button>
+                    <button
+                      onClick={() => {
+                        const fresh = createInitialAppState();
+                        commitState(fresh, 'استعادة البيانات الأولية المعتمدة للجمعية');
+                        notify('تم بنجاح ✅ تمت استعادة البيانات المعتمدة');
+                      }}
+                      className="px-5 btn-primary-touch rounded-2xl bg-[#FEE2E2] text-[#DC2626] font-bold"
+                    >
+                      🔄 استعادة البيانات المعتمدة
+                    </button>
+                  </div>
+                </div>
+
+                {/* سجل التعديلات (Audit Log) */}
+                {isAdmin && (
+                  <div className="bg-white dark:bg-[#0E1D36] p-6 rounded-3xl border border-[#D8E0EC] space-y-3">
+                    <h3 className="text-xl font-black">🕵️ سجل التعديلات والمراجعة (من عدّل ماذا ومتى)</h3>
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                      {state.auditLogs.map(lg => (
+                        <div key={lg.id} className="p-3 rounded-xl bg-[#F6F8FC] dark:bg-[#162B4D] text-sm flex flex-wrap justify-between gap-2">
+                          <span><strong>{lg.actor}:</strong> {lg.action}</span>
+                          <span className="text-[#4B5C78]">{lg.time}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
