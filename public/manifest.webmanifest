@@ -1,0 +1,27 @@
+{
+  "name": "جمعية رعاية العاملين بالمجلس القومي للمرأة",
+  "short_name": "جمعية العاملين",
+  "description": "البوابة الرقمية لجمعية رعاية العاملين بالمجلس القومي للمرأة - قيد 5042 لسنة 2002",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "portrait-primary",
+  "background_color": "#071326",
+  "theme_color": "#071326",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

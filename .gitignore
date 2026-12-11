@@ -1,0 +1,13 @@
+# Dependencies & build
+node_modules
+dist
+dist-ssr
+*.local
+
+# ⚠️ Security: Never upload files containing National IDs to a public repository
+*.xlsx
+*.xls
+*.csv
+!public/templates/*.csv
+private-data/
+data-raw/
